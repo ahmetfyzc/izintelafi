@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGÜ Öğretim Elemanları Görev Süresi Uzatımı ve Telafi Hesaplayıcı</title>
+<style>
+  /* ==========================================================================
+     AGÜ Kurumsal Renk Paleti ve Temel Tasarım Değişkenleri
+     ========================================================================== */
+  :root {
+    --agu-navy: #0B2545;
+    --agu-navy-mid: #13315C;
+    --agu-crimson: #C8102E;
+    --agu-crimson-hover: #A50D25;
+    --agu-blue: #1D4ED8;
+    --agu-emerald: #059669;
+    --agu-emerald-bg: #ECFDF5;
+    --agu-amber: #D97706;
+    --agu-amber-bg: #FFFBEB;
+    --agu-gray: #94A3B8;
+    --bg-page: #F4F6F9;
+    --bg-card: #FFFFFF;
+    --border-color: #E2E8F0;
+    --text-main: #0F172A;
+    --text-muted: #475569;
+    --text-light: #64748B;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --shadow-sm: 0 1px 3px rgba(11, 37, 69, 0.06), 0 1px 2px rgba(11, 37, 69, 0.04);
+    --shadow-md: 0 4px 12px rgba(11, 37, 69, 0.08);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==========================================================================
+     Üst Kurumsal Başlık
+     ========================================================================== */
+  .site-header {
+    background-color: var(--agu-navy);
+    color: #FFFFFF;
+    border-bottom: 4px solid var(--agu-crimson);
+    box-shadow: var(--shadow-md);
+  }
+
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .brand-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  .brand-titles h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .brand-titles p {
+    margin: 2px 0 0 0;
+    font-size: 0.83rem;
+    color: #CBD5E1;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn-header {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  .btn-header:hover { background: rgba(255, 255, 255, 0.22); }
+
+  .btn-header-primary {
+    background: var(--agu-crimson);
+    color: #FFFFFF;
+    border-color: var(--agu-crimson);
+  }
+  .btn-header-primary:hover { background: var(--agu-crimson-hover); }
+
+  .btn-primary {
+    background: var(--agu-navy);
+    color: #FFFFFF;
+  }
+  .btn-primary:hover { background: var(--agu-navy-mid); }
+
+  .btn-outline {
+    background: #FFFFFF;
+    color: var(--agu-navy);
+    border-color: #CBD5E1;
+  }
+  .btn-outline:hover {
+    background: #F8FAFC;
+    border-color: var(--agu-navy);
+  }
+
+  .btn-danger-ghost {
+    background: transparent;
+    color: #B91C1C;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+  .btn-danger-ghost:hover { background: #FEF2F2; }
+
+  /* ==========================================================================
+     Ana Konteyner
+     ========================================================================== */
+  .container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 18px 20px 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ==========================================================================
+     Üst Özet Kural Kutusu (Tam Metin)
+     ========================================================================== */
+  .rule-box {
+    background: var(--bg-card);
+    border: 1px solid #CBD5E1;
+    border-left: 5px solid var(--agu-navy);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-sm);
+    font-size: 0.89rem;
+    color: var(--text-main);
+  }
+
+  .rule-box ol {
+    margin: 0 0 8px 0;
+    padding-left: 20px;
+  }
+
+  .rule-box li {
+    margin-bottom: 4px;
+  }
+
+  .rule-box .rule-note {
+    margin: 0;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ==========================================================================
+     Hazır Vaka Çubuğu
+     ========================================================================== */
+  .presets-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .presets-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--agu-navy);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 4px;
+  }
+
+  .preset-btn {
+    background: #F8FAFC;
+    color: var(--text-main);
+    border: 1px solid #CBD5E1;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--agu-navy-mid);
+    color: var(--agu-navy);
+    background: #EFF6FF;
+  }
+
+  .preset-btn.active {
+    background: var(--agu-navy);
+    color: #FFFFFF;
+    border-color: var(--agu-navy);
+  }
+
+  .preset-reset {
+    margin-left: auto;
+    color: var(--agu-crimson);
+    border-color: #FECDD3;
+    background: #FFF1F2;
+  }
+  .preset-reset:hover {
+    background: #FFE4E6;
+    border-color: var(--agu-crimson);
+  }
+
+  /* ==========================================================================
+     Girdi Paneli
+     ========================================================================== */
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .inputs-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border-color);
+    background: #FAFBFD;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--agu-navy);
+  }
+
+  .card-body {
+    padding: 16px;
+  }
+
+  .section-helper-note {
+    margin: 0 0 12px 0;
+    padding: 9px 12px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 3px solid var(--agu-navy-mid);
+    border-radius: var(--radius-sm);
+    font-size: 0.81rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group:last-child { margin-bottom: 0; }
+
+  .form-label {
+    display: block;
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: var(--radius-sm);
+    font-size: 0.89rem;
+    font-family: inherit;
+    color: var(--text-main);
+    background: #FFFFFF;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--agu-navy-mid);
+    box-shadow: 0 0 0 3px rgba(19, 49, 92, 0.14);
+  }
+
+  .form-control.is-invalid {
+    border-color: var(--agu-crimson);
+    background: #FFFBFB;
+  }
+
+  .field-error-msg {
+    display: none;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--agu-crimson);
+    font-weight: 600;
+  }
+
+  .field-error-msg.visible {
+    display: block;
+  }
+
+  /* ==========================================================================
+     Hibrit Tarih Girişi (Elle Yazma + Takvim Pop-up)
+     ========================================================================== */
+  .hybrid-date-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .hybrid-date-wrap {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .hybrid-date-text {
+    width: 100%;
+    padding: 8px 38px 8px 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text-main);
+    background: #FFFFFF;
+    letter-spacing: 0.02em;
+  }
+
+  .hybrid-date-text:focus {
+    outline: none;
+    border-color: var(--agu-navy-mid);
+    box-shadow: 0 0 0 3px rgba(19, 49, 92, 0.14);
+  }
+
+  .hybrid-date-text.is-invalid {
+    border-color: var(--agu-crimson);
+    background: #FFFBFB;
+  }
+
+  .hybrid-cal-btn {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    bottom: 3px;
+    width: 32px;
+    border: none;
+    background: #F1F5F9;
+    color: var(--agu-navy);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    padding: 0;
+  }
+
+  .hybrid-cal-btn:hover {
+    background: #E2E8F0;
+  }
+
+  .hybrid-native-date {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    width: 32px;
+    height: calc(100% - 6px);
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .info-pill {
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: #F0F5FA;
+    border: 1px solid #BFDBFE;
+    border-left: 4px solid var(--agu-navy);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    color: var(--agu-navy);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* ==========================================================================
+     İzin Kartları
+     ========================================================================== */
+  .leaves-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .empty-leaves {
+    text-align: center;
+    padding: 22px 14px;
+    border: 1.5px dashed #CBD5E1;
+    border-radius: var(--radius-sm);
+    color: var(--text-light);
+    font-size: 0.86rem;
+  }
+
+  .leave-item {
+    border: 1px solid #CBD5E1;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    background: #FFFFFF;
+    border-left: 4px solid var(--agu-amber);
+  }
+
+  .leave-item.is-ineligible {
+    border-left-color: var(--agu-gray);
+    background: #FAFAFB;
+  }
+
+  .leave-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .leave-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .leave-status-pill.ok {
+    background: var(--agu-emerald-bg);
+    color: #065F46;
+    border: 1px solid #A7F3D0;
+  }
+
+  .leave-status-pill.warn {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+  }
+
+  .leave-warning-banner {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 10px;
+    background: #FFF7ED;
+    border: 1px solid #FDBA74;
+    border-left: 3px solid var(--agu-amber);
+    border-radius: 4px;
+    font-size: 0.79rem;
+    color: #9A3412;
+    line-height: 1.4;
+  }
+
+  .leave-warning-banner.visible {
+    display: block;
+  }
+
+  .leave-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .leave-grid { grid-template-columns: 1fr; }
+  }
+
+  .leave-grid-full { grid-column: 1 / -1; }
+
+  .mode-toggle {
+    display: inline-flex;
+    background: #F1F5F9;
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    border: 1px solid #E2E8F0;
+    margin-bottom: 5px;
+  }
+
+  .mode-toggle button {
+    border: none;
+    background: transparent;
+    padding: 3px 9px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .mode-toggle button.active {
+    background: #FFFFFF;
+    color: var(--agu-navy);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .dur-inputs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dur-inputs input {
+    width: 82px;
+    flex-shrink: 0;
+  }
+
+  .quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .q-pill {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--agu-navy);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .q-pill:hover {
+    background: #EFF6FF;
+    border-color: var(--agu-navy-mid);
+  }
+
+  .leave-dates-summary {
+    margin-top: 8px;
+    font-size: 0.79rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* ==========================================================================
+     Yasal Uyarı Kutusu (2547 Tek Seferde Uzatma Sınırı)
+     ========================================================================== */
+  .legal-alert {
+    display: none;
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    border-left: 4px solid var(--agu-crimson);
+    border-radius: var(--radius-md);
+    padding: 11px 15px;
+    color: #881337;
+    font-size: 0.86rem;
+  }
+  .legal-alert.visible { display: block; }
+
+  /* ==========================================================================
+     4 Karar Kartı
+     ========================================================================== */
+  .decisions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 768px) {
+    .decisions-grid { grid-template-columns: 1fr; }
+  }
+
+  .decision-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--agu-navy);
+    border-radius: var(--radius-md);
+    padding: 15px 17px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .decision-card.dc-idari { border-top-color: var(--agu-crimson); }
+  .decision-card.dc-telafi { border-top-color: var(--agu-emerald); }
+  .decision-card.dc-perf { border-top-color: var(--agu-blue); }
+  .decision-card.dc-window { border-top-color: var(--agu-navy); }
+
+  .dc-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-light);
+  }
+
+  .dc-main {
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 2px 0;
+  }
+
+  .dc-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .dc-highlight {
+    margin-top: 5px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    font-size: 0.79rem;
+    color: var(--agu-navy);
+  }
+
+  /* ==========================================================================
+     İnteraktif SVG Zaman Çizelgesi
+     ========================================================================== */
+  .timeline-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .timeline-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 9px 16px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.79rem;
+    color: var(--text-muted);
+    align-items: center;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  .swatch {
+    width: 14px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .swatch-work { background: var(--agu-navy); }
+  .swatch-leave {
+    background: repeating-linear-gradient(-45deg, #FEF3C7, #FEF3C7 4px, #FDE68A 4px, #FDE68A 8px);
+    border: 1.5px solid var(--agu-amber);
+  }
+  .swatch-ineligible {
+    background: #F1F5F9;
+    border: 1.5px dashed var(--agu-gray);
+  }
+  .swatch-telafi {
+    background: #D1FAE5;
+    border: 1.5px solid var(--agu-emerald);
+  }
+  .swatch-end {
+    width: 15px;
+    height: 0;
+    border-top: 2.5px dashed var(--agu-crimson);
+  }
+
+  .mobile-scroll-hint {
+    display: none;
+    font-size: 0.75rem;
+    color: var(--agu-navy-mid);
+    padding: 6px 16px 0 16px;
+    font-weight: 600;
+  }
+  @media (max-width: 820px) {
+    .mobile-scroll-hint { display: block; }
+  }
+
+  .timeline-scroll {
+    overflow-x: auto;
+    padding: 10px 16px 14px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #timelineSvg {
+    display: block;
+    width: 100%;
+    min-width: 780px;
+    height: auto;
+    user-select: none;
+  }
+
+  .svg-interactive { cursor: pointer; transition: opacity 0.15s ease; }
+  .svg-interactive:hover { opacity: 0.86; }
+
+  /* Mobil Dikey Özet Listesi */
+  .mobile-milestones {
+    border-top: 1px solid var(--border-color);
+    padding: 12px 16px;
+    background: #FAFBFD;
+  }
+
+  .timeline-summary-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #F0F5FA;
+    border-top: 1px solid #CBD5E1;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .tsb-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tsb-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.81rem;
+    font-weight: 600;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: var(--agu-navy);
+  }
+
+  .tsb-badge strong {
+    color: var(--agu-navy);
+  }
+
+  .tsb-badge.tsb-actual {
+    border-color: #93C5FD;
+    background: #EFF6FF;
+  }
+
+  .tsb-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .milestone-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+  }
+
+  .milestone-item {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left: 3px solid var(--agu-navy);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 0.81rem;
+  }
+
+  .milestone-item.ms-red { border-left-color: var(--agu-crimson); }
+  .milestone-item.ms-emerald { border-left-color: var(--agu-emerald); }
+  .milestone-item.ms-blue { border-left-color: var(--agu-blue); }
+
+  .ms-date {
+    font-weight: 700;
+    color: var(--agu-navy);
+    font-size: 0.83rem;
+  }
+
+  .ms-title {
+    font-weight: 600;
+    color: var(--text-main);
+    margin-top: 1px;
+  }
+
+  .ms-desc {
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    margin-top: 2px;
+  }
+
+  /* ==========================================================================
+     Tooltip & Toast
+     ========================================================================== */
+  .chart-tooltip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    max-width: 290px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .chart-tooltip.show { opacity: 1; transform: translateY(0); }
+  .chart-tooltip strong { display: block; color: #F8FAFC; margin-bottom: 2px; font-size: 0.83rem; }
+  .chart-tooltip .tt-date { color: #93C5FD; font-weight: 600; font-size: 0.77rem; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--agu-navy);
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(11, 37, 69, 0.3);
+    border-left: 4px solid var(--agu-crimson);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 10000;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ==========================================================================
+     Alt Bilgi ve Kurumsal Olmayan Sorumluluk Reddi
+     ========================================================================== */
+  .disclaimer-footer {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    font-size: 0.79rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .credit-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #E2E8F0;
+    font-size: 0.81rem;
+    color: var(--agu-navy);
+    font-weight: 700;
+  }
+
+  .unofficial-badge {
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--text-light);
+    background: #F1F5F9;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* ==========================================================================
+     Yazdırma / PDF Çıktısı (@media print)
+     ========================================================================== */
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #FFFFFF !important; color: #000000 !important; font-size: 9.5pt; }
+    .no-print, .header-actions, .presets-bar, .inputs-grid, .mobile-scroll-hint, .chart-tooltip, .toast {
+      display: none !important;
+    }
+    .site-header {
+      background: #0B2545 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      box-shadow: none;
+    }
+    .container { padding: 10px 0 0 0; gap: 12px; max-width: 100%; }
+    .card, .timeline-card, .decision-card, .rule-box, .disclaimer-footer {
+      box-shadow: none !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .timeline-scroll { overflow: visible !important; padding: 8px 10px; }
+    #timelineSvg { min-width: 100% !important; width: 100% !important; }
+    .decisions-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+    .decision-card { padding: 10px 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ÜST BAŞLIK -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge">AGÜ</div>
+        <div class="brand-titles">
+          <h1>AGÜ Öğretim Elemanları Görev Süresi Uzatımı ve Telafi Hesaplayıcı</h1>
+          <p>2026.10.01 ve 2026.30.01 Sayılı Senato Kararları Kapsamında Senaryo Aracı</p>
+        </div>
+      </div>
+      <div class="header-actions no-print">
+        <button type="button" class="btn btn-header" id="btnCopyLink">🔗 Senaryo Linkini Kopyala</button>
+        <button type="button" class="btn btn-header-primary" id="btnPrint">🖨️ Yazdır / PDF Kaydet</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ÜST ÖZET KURAL KUTUSU (TAM METİN) -->
+    <section class="rule-box" aria-label="Temel Uygulama Esası">
+      <ol>
+        <li><strong>İzin/Görevlendirmede Süre Doluyorsa:</strong> Performans değerlendirmesi yapılmaksızın yalnızca izin/görevlendirme bitimine kadar İdari Uzatma yapılır.</li>
+        <li><strong>İzin Bitişinde:</strong> Eksik kalan fiili çalışma süresi kadar performans değerlendirmesi yapılmadan Telafi Uzatımı yapılır.</li>
+        <li><strong>Telafi Bitiminde:</strong> Personel dosya sunar ve Performans Değerlendirmesine tabi tutulur.</li>
+      </ol>
+      <p class="rule-note">(İdari/Telafi uzatımları yeni değerlendirme dönemi başlatmaz; bir önceki performans değerlendirmesinden sonraki tüm faaliyetler —izne çıkmadan önceki eğitim, komisyon, proje ve yayın faaliyetleri ile izin/görevlendirme sürecinde AGÜ adresli yayımlanan yayınlar dâhil— bir sonraki performans değerlendirmesinde esas alınır.)</p>
+    </section>
+
+    <!-- HAZIR VAKA BUTONLARI -->
+    <section class="presets-bar no-print" aria-label="Hazır Vaka Örnekleri">
+      <span class="presets-label">Hazır Vakalar:</span>
+      <button type="button" class="preset-btn" data-preset="vaka1">Vaka 1: İzin Sonrası Dönüş</button>
+      <button type="button" class="preset-btn" data-preset="vaka2">Vaka 2: Post-Doc (Süre Dolar)</button>
+      <button type="button" class="preset-btn" data-preset="vaka3">Vaka 3: Uzun Aylıksız İzin (2 Aşamalı)</button>
+      <button type="button" class="preset-btn" data-preset="vaka4">Vaka 4: 1 Yıl Şartlı Uzatmada Doğum</button>
+      <button type="button" class="preset-btn preset-reset" id="btnReset">↺ Sıfırla</button>
+    </section>
+
+    <!-- GİRDİ ALANLARI -->
+    <section class="inputs-grid no-print">
+      <!-- Sol Kart: Atama ve Görev Süresi -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Atama ve Görev Süresi Bilgileri</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label" for="cadrePeriodSelect">Kadro / Dönem Türü</label>
+            <select class="form-control" id="cadrePeriodSelect">
+              <option value="argor_6">Arş. Gör. / Öğr. Gör. — 6 Ay</option>
+              <option value="argor_12">Arş. Gör. / Öğr. Gör. — 1 Yıl</option>
+              <option value="argor_24" selected>Arş. Gör. / Öğr. Gör. — 2 Yıl</option>
+              <option value="argor_12_cond">Arş. Gör. / Öğr. Gör. — 1 Yıl (Bir Defaya Mahsus Şartlı)</option>
+              <option value="drogr_24">Dr. Öğr. Üyesi — 2 Yıl</option>
+              <option value="drogr_24_cond">Dr. Öğr. Üyesi — 2 Yıl (Bir Defaya Mahsus Şartlı)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="startDateText">Önceki Performans Değerlendirmesi (Atama Başlangıç) Tarihi</label>
+            <div class="hybrid-date-row">
+              <div class="hybrid-date-wrap" id="startDateHybridWrap">
+                <input type="text" id="startDateText" class="hybrid-date-text" inputmode="numeric" placeholder="GG.AA.YYYY" maxlength="10" value="01.10.2024" autocomplete="off">
+                <button type="button" class="hybrid-cal-btn" id="startDateCalBtn" title="Takvimden seç" aria-label="Takvimden tarih seç">📅</button>
+                <input type="date" id="startDateNative" class="hybrid-native-date" tabindex="-1" aria-hidden="true" value="2024-10-01">
+              </div>
+              <button type="button" class="btn btn-outline" id="btnAlignOct1" title="Seçili yılın 1 Ekim tarihine hizala">01.10’a Hizala</button>
+            </div>
+            <div class="field-error-msg" id="startDateErr">Geçerli bir tarih giriniz (GG.AA.YYYY).</div>
+          </div>
+
+          <div class="info-pill">
+            <span><strong>Standart Sözleşme Bitişi:</strong> <span id="baseEndText">30.09.2026</span></span>
+            <span id="baseDaysText">(730 gün)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ Kart: İzin ve Kurum Dışı Görevlendirmeler -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. İzin ve Kurum Dışı Görevlendirmeler</h2>
+          <button type="button" class="btn btn-primary" id="btnAddLeave">+ İzin / Görevlendirme Ekle</button>
+        </div>
+        <div class="card-body">
+          <p class="section-helper-note">
+            Analık izni (657 m. 104/A) süre sınırı olmadan kapsam dahilindedir. Diğer tüm izinler ve kurum dışı görevlendirmeler, her bir başvuru ayrı değerlendirilmek üzere tek seferde kesintisiz 90 gün ve üzeri olması halinde telafi kapsamına girer.
+          </p>
+          <div class="leaves-list" id="leavesContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2547 YASAL SINIR UYARISI -->
+    <div class="legal-alert" id="legalAlert" role="alert"></div>
+
+    <!-- 4 AYRI KARAR KARTI -->
+    <section class="decisions-grid" aria-label="Hesaplama Sonuçları">
+      <div class="decision-card dc-idari" id="cardIdari"></div>
+      <div class="decision-card dc-telafi" id="cardTelafi"></div>
+      <div class="decision-card dc-perf" id="cardPerf"></div>
+      <div class="decision-card dc-window" id="cardWindow"></div>
+    </section>
+
+    <!-- İNTERAKTİF SVG ZAMAN ÇİZELGESİ -->
+    <section class="timeline-card" aria-label="Görev Süresi ve Telafi Zaman Çizelgesi">
+      <div class="card-header">
+        <h2 class="card-title">Görev Süresi, İzin ve Telafi Zaman Çizelgesi</h2>
+        <span style="font-size: 0.8rem; color: var(--text-muted);" id="timelineHeaderMeta"></span>
+      </div>
+      <div class="timeline-legend">
+        <span class="legend-item"><span class="swatch swatch-work"></span> Fiili Çalışma</span>
+        <span class="legend-item"><span class="swatch swatch-leave"></span> Kapsam İçi İzin / Post-Doc</span>
+        <span class="legend-item"><span class="swatch swatch-ineligible"></span> Kapsam Dışı İzin (&lt;90 gün)</span>
+        <span class="legend-item"><span class="swatch swatch-telafi"></span> Telafi Uzatımı (Performanssız)</span>
+        <span class="legend-item"><span class="swatch swatch-end"></span> Mevcut Sözleşme Bitişi</span>
+      </div>
+      <div class="mobile-scroll-hint">↔ Mobilde çizelgeyi yatay kaydırabilir veya aşağıdaki kronolojik özeti inceleyebilirsiniz.</div>
+      <div class="timeline-scroll">
+        <svg id="timelineSvg" viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Görev süresi uzatımı zaman çizelgesi"></svg>
+      </div>
+      <div class="timeline-summary-band" id="timelineSummaryBand"></div>
+      <div class="mobile-milestones">
+        <h3 class="mobile-milestones-title">Kronolojik İşlem Özeti</h3>
+        <ul class="milestone-list" id="milestoneList"></ul>
+      </div>
+    </section>
+
+    <!-- ALT BİLGİ VE KURUMSAL OLMAYAN SORUMLULUK REDDİ -->
+    <footer class="disclaimer-footer">
+      <div>
+        <strong>Bilgilendirme ve Sorumluluk Reddi:</strong> Bu araç yalnızca planlama ve senaryo görselleştirme amacıyla hazırlanmış bağımsız bir bilgilendirme hesaplayıcısıdır. Abdullah Gül Üniversitesi (AGÜ) veya Personel Daire Başkanlığı tarafından resmi olarak sahiplenilmemekte olup, resmi idari onayların ve yürürlükteki yasal mevzuatın yerine geçmez.
+      </div>
+      <div class="credit-line">
+        <span>Created by Gemini, Designed by Ahmet F. Yazıcı</span>
+        <span class="unofficial-badge">Bağımsız Bilgilendirme Aracı • Resmi Kurum Uygulaması Değildir</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <div class="chart-tooltip" id="chartTooltip"></div>
+  <div class="toast" id="toastBox"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ==========================================================================
+     1. UTC TABANLI HATASIZ TARİH ARİTMETİĞİ VE ESNEK TR TARİH AYRIŞTIRICI
+     ========================================================================== */
+  const MS_PER_DAY = 86400000;
+
+  function daysInMonth(y, m) {
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
+
+  function makeDay(y, m, d) {
+    if (y < 1990 || y > 2100 || m < 1 || m > 12) return null;
+    const maxD = daysInMonth(y, m);
+    if (d < 1 || d > maxD) return null;
+    return Math.floor(Date.UTC(y, m - 1, d) / MS_PER_DAY);
+  }
+
+  function parseISODate(str) {
+    if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+    const [y, m, d] = str.split('-').map(Number);
+    return makeDay(y, m, d);
+  }
+
+  // Yalnızca tam yazılmış GG.AA.YYYY (veya blur'da G.A.YYYY / GG/AA/YYYY) kabul eder
+  function parseTRDate(str, allowFlexible) {
+    if (!str) return null;
+    const trimmed = str.trim();
+    const regex = allowFlexible
+      ? /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/
+      : /^(\d{2})\.(\d{2})\.(\d{4})$/;
+    const match = trimmed.match(regex);
+    if (!match) return null;
+    return makeDay(Number(match[3]), Number(match[2]), Number(match[1]));
+  }
+
+  function dayToYMD(dayNum) {
+    const d = new Date(dayNum * MS_PER_DAY);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+  }
+
+  function formatISO(dayNum) {
+    if (dayNum === null || dayNum === undefined) return '';
+    const { y, m, d } = dayToYMD(dayNum);
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  function formatTR(dayNum) {
+    if (dayNum === null || dayNum === undefined || isNaN(dayNum)) return '—';
+    const { y, m, d } = dayToYMD(dayNum);
+    return `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y}`;
+  }
+
+  function addDays(dayNum, delta) { return dayNum + delta; }
+
+  function addMonths(dayNum, months) {
+    const { y, m, d } = dayToYMD(dayNum);
+    const totalM = (y * 12 + (m - 1)) + months;
+    const ny = Math.floor(totalM / 12);
+    const nm = (totalM % 12) + 1;
+    const nd = Math.min(d, daysInMonth(ny, nm));
+    return Math.floor(Date.UTC(ny, nm - 1, nd) / MS_PER_DAY);
+  }
+
+  function diffDaysInclusive(s, e) {
+    return e < s ? 0 : (e - s + 1);
+  }
+
+  // Gerçek takvim farkını kapsayıcı olarak Yıl, Ay, Gün cinsinden hesaplar
+  function formatYMD(startDay, endDayInclusive) {
+    if (startDay === null || endDayInclusive === null || endDayInclusive < startDay) return '0 gün';
+    const nextDay = endDayInclusive + 1;
+    const s = dayToYMD(startDay);
+    const e = dayToYMD(nextDay);
+
+    let years = e.y - s.y;
+    let months = e.m - s.m;
+    let days = e.d - s.d;
+
+    if (days < 0) {
+      months -= 1;
+      const prevMonth = e.m - 1 === 0 ? 12 : e.m - 1;
+      const prevYear = e.m - 1 === 0 ? e.y - 1 : e.y;
+      days += daysInMonth(prevYear, prevMonth);
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    const parts = [];
+    if (years > 0) parts.push(`${years} yıl`);
+    if (months > 0) parts.push(`${months} ay`);
+    if (days > 0 || parts.length === 0) parts.push(`${days} gün`);
+    return parts.join(' ');
+  }
+
+  function formatYMDWithDays(startDay, endDayInclusive) {
+    const total = diffDaysInclusive(startDay, endDayInclusive);
+    const ymd = formatYMD(startDay, endDayInclusive);
+    if (ymd === `${total} gün`) return ymd;
+    return `${ymd} (${total} gün)`;
+  }
+
+  function formatShortDur(days) {
+    if (days <= 0) return '0 g';
+    const m = Math.round(days / 30.4375);
+    if (days >= 28 && Math.abs(days - m * 30.4375) <= 4) {
+      return `${m} ay (${days} g)`;
+    }
+    return `${days} gün`;
+  }
+
+  /* ==========================================================================
+     2. SABİTLER VE HAZIR VAKALAR
+     ========================================================================== */
+  const CADRE_PERIODS = {
+    'argor_6':       { cadre: 'argor', months: 6,  label: 'Arş. Gör. / Öğr. Gör. — 6 Ay', cond: false },
+    'argor_12':      { cadre: 'argor', months: 12, label: 'Arş. Gör. / Öğr. Gör. — 1 Yıl', cond: false },
+    'argor_24':      { cadre: 'argor', months: 24, label: 'Arş. Gör. / Öğr. Gör. — 2 Yıl', cond: false },
+    'argor_12_cond': { cadre: 'argor', months: 12, label: 'Arş. Gör. / Öğr. Gör. — 1 Yıl (Bir Defaya Mahsus Şartlı)', cond: true },
+    'drogr_24':      { cadre: 'drogr', months: 24, label: 'Dr. Öğr. Üyesi — 2 Yıl', cond: false },
+    'drogr_24_cond': { cadre: 'drogr', months: 24, label: 'Dr. Öğr. Üyesi — 2 Yıl (Bir Defaya Mahsus Şartlı)', cond: true }
+  };
+
+  // Seçenek metinlerinde "90 gün" tekrarı yok; kural bölüm başlığı altında tek seferde yer alır.
+  const LEAVE_TYPES = {
+    '104A': {
+      label: 'Analık İzni (657 m. 104/A)',
+      short: 'Analık İzni (104/A)',
+      quick: [{ label: '24 Hafta', val: 24, unit: 'weeks' }, { label: '16 Hafta', val: 16, unit: 'weeks' }]
+    },
+    '108B': {
+      label: 'Doğum Sonrası Aylıksız İzin (657 m. 108/B)',
+      short: 'Aylıksız İzin (108/B)',
+      quick: [{ label: '3 Ay', val: 3, unit: 'months' }, { label: '6 Ay', val: 6, unit: 'months' }, { label: '12 Ay', val: 12, unit: 'months' }, { label: '24 Ay', val: 24, unit: 'months' }]
+    },
+    '105': {
+      label: 'Hastalık / Refakat İzni (657 m. 105)',
+      short: 'Hastalık/Refakat (105)',
+      quick: [{ label: '3 Ay', val: 3, unit: 'months' }, { label: '6 Ay', val: 6, unit: 'months' }, { label: '12 Ay', val: 12, unit: 'months' }]
+    },
+    '108DG': {
+      label: 'Diğer Aylıksız İzin (657 m. 108/D, 108/G)',
+      short: 'Aylıksız İzin (108/D-G)',
+      quick: [{ label: '3 Ay', val: 3, unit: 'months' }, { label: '6 Ay', val: 6, unit: 'months' }, { label: '12 Ay', val: 12, unit: 'months' }]
+    },
+    'POSTDOC': {
+      label: 'Kurum Dışı Tam Zamanlı Görevlendirme / Post-Doc (2547 m. 39/38)',
+      short: 'Post-Doc (2547 m.39)',
+      quick: [{ label: '3 Ay', val: 3, unit: 'months' }, { label: '6 Ay', val: 6, unit: 'months' }, { label: '12 Ay', val: 12, unit: 'months' }]
+    }
+  };
+
+  const PRESETS = {
+    vaka1: {
+      cadrePeriod: 'argor_24',
+      startDate: '2024-10-01',
+      leaves: [
+        { type: '104A', start: '2025-02-01', mode: 'duration', val: 24, unit: 'weeks', end: '' },
+        { type: '108B', start: '2025-07-19', mode: 'duration', val: 6, unit: 'months', end: '' }
+      ]
+    },
+    vaka2: {
+      cadrePeriod: 'argor_24',
+      startDate: '2024-10-01',
+      leaves: [
+        { type: 'POSTDOC', start: '2026-04-01', mode: 'duration', val: 12, unit: 'months', end: '' }
+      ]
+    },
+    vaka3: {
+      cadrePeriod: 'argor_24',
+      startDate: '2024-10-01',
+      leaves: [
+        { type: '104A', start: '2025-01-01', mode: 'duration', val: 24, unit: 'weeks', end: '' },
+        { type: '108B', start: '2025-06-18', mode: 'duration', val: 24, unit: 'months', end: '' }
+      ]
+    },
+    vaka4: {
+      cadrePeriod: 'argor_12_cond',
+      startDate: '2025-10-01',
+      leaves: [
+        { type: '104A', start: '2026-02-01', mode: 'duration', val: 24, unit: 'weeks', end: '' }
+      ]
+    }
+  };
+
+  /* ==========================================================================
+     3. UYGULAMA DURUMU (STATE)
+     ========================================================================== */
+  let state = {
+    cadrePeriod: 'argor_24',
+    startDate: '2024-10-01',
+    leaves: [],
+    activePreset: 'vaka2'
+  };
+
+  let leaveIdCounter = 1;
+
+  /* ==========================================================================
+     4. HİBRİT TARİH KONTROLÜ BAĞLAYICI (İMLEÇ KAYMASIZ)
+     ========================================================================== */
+  function attachHybridDate(textEl, nativeEl, calBtnEl, errEl, onValidISO) {
+    // Yazarken ASLA value üzerine yazma veya DOM'u yeniden oluşturma!
+    textEl.addEventListener('input', () => {
+      textEl.classList.remove('is-invalid');
+      if (errEl) errEl.classList.remove('visible');
+      const parsed = parseTRDate(textEl.value, false);
+      if (parsed !== null) {
+        const iso = formatISO(parsed);
+        nativeEl.value = iso;
+        onValidISO(iso);
+      }
+    });
+
+    function commitOnBlurOrEnter() {
+      const parsed = parseTRDate(textEl.value, true);
+      if (parsed !== null) {
+        const iso = formatISO(parsed);
+        textEl.value = formatTR(parsed);
+        nativeEl.value = iso;
+        textEl.classList.remove('is-invalid');
+        if (errEl) errEl.classList.remove('visible');
+        onValidISO(iso);
+      } else {
+        textEl.classList.add('is-invalid');
+        if (errEl) errEl.classList.add('visible');
+      }
+    }
+
+    textEl.addEventListener('blur', commitOnBlurOrEnter);
+    textEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitOnBlurOrEnter();
+      }
+    });
+
+    // Takvim ikonu: native date picker açar
+    calBtnEl.addEventListener('click', () => {
+      if (typeof nativeEl.showPicker === 'function') {
+        try {
+          nativeEl.showPicker();
+          return;
+        } catch (err) {}
+      }
+      // Fallback
+      nativeEl.style.pointerEvents = 'auto';
+      nativeEl.focus();
+      nativeEl.click();
+      setTimeout(() => { nativeEl.style.pointerEvents = 'none'; }, 300);
+    });
+
+    nativeEl.addEventListener('change', () => {
+      const parsed = parseISODate(nativeEl.value);
+      if (parsed !== null) {
+        textEl.value = formatTR(parsed);
+        textEl.classList.remove('is-invalid');
+        if (errEl) errEl.classList.remove('visible');
+        onValidISO(nativeEl.value);
+      }
+    });
+  }
+
+  /* ==========================================================================
+     5. İZİN VE MEVZUAT HESAPLAMA MOTORU
+     ========================================================================== */
+  function resolveLeave(lv) {
+    const startDay = parseISODate(lv.start);
+    if (startDay === null) return null;
+
+    let endDay = startDay;
+    if (lv.mode === 'endDate' && lv.end) {
+      const parsedEnd = parseISODate(lv.end);
+      endDay = (parsedEnd !== null && parsedEnd >= startDay) ? parsedEnd : startDay;
+    } else {
+      const val = Math.max(1, parseInt(lv.val, 10) || 1);
+      if (lv.unit === 'days') {
+        endDay = addDays(startDay, val - 1);
+      } else if (lv.unit === 'weeks') {
+        endDay = addDays(startDay, val * 7 - 1);
+      } else {
+        endDay = addDays(addMonths(startDay, val), -1);
+      }
+    }
+
+    const days = diffDaysInclusive(startDay, endDay);
+    const meta = LEAVE_TYPES[lv.type] || LEAVE_TYPES['108B'];
+
+    // Her izin ayrı başvuru/onay sürecine tabidir: bağımsız 90 gün kontrolü
+    let eligible = false;
+    if (lv.type === '104A') {
+      eligible = true;
+    } else if (lv.mode === 'duration' && lv.unit === 'months' && (parseInt(lv.val, 10) || 0) >= 3) {
+      eligible = true;
+    } else if (days >= 90) {
+      eligible = true;
+    }
+
+    return {
+      id: lv.id,
+      type: lv.type,
+      shortLabel: meta.short,
+      startDay,
+      endDay,
+      days,
+      eligible
+    };
+  }
+
+  function mergeIntervals(intervals) {
+    if (!intervals.length) return [];
+    const sorted = intervals
+      .map(iv => ({ start: iv.startDay, end: iv.endDay }))
+      .sort((a, b) => a.start - b.start);
+
+    const merged = [sorted[0]];
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = merged[merged.length - 1];
+      const curr = sorted[i];
+      if (curr.start <= prev.end + 1) {
+        if (curr.end > prev.end) prev.end = curr.end;
+      } else {
+        merged.push(curr);
+      }
+    }
+    return merged;
+  }
+
+  function calculateScenario() {
+    const cp = CADRE_PERIODS[state.cadrePeriod] || CADRE_PERIODS['argor_24'];
+    const tStart = parseISODate(state.startDate) ?? parseISODate('2024-10-01');
+    const tEnd = addDays(addMonths(tStart, cp.months), -1);
+    const requiredActualDays = diffDaysInclusive(tStart, tEnd);
+
+    const resolvedLeaves = state.leaves.map(resolveLeave).filter(Boolean);
+    const eligibleLeaves = resolvedLeaves.filter(l => l.eligible);
+    const mergedEligible = mergeIntervals(eligibleLeaves);
+
+    // 1. İdari Uzatma: Sözleşme bitişi T_end anında (veya T_end+1'de) aktif kapsam içi izin/post-doc varsa
+    let idariRequired = false;
+    let idariStart = null;
+    let idariEnd = null;
+    let idariDays = 0;
+
+    for (const blk of mergedEligible) {
+      if (blk.start <= tEnd + 1 && blk.end > tEnd) {
+        idariRequired = true;
+        idariStart = tEnd + 1;
+        idariEnd = blk.end;
+        idariDays = diffDaysInclusive(idariStart, idariEnd);
+        break;
+      }
+    }
+
+    // 2. Telafi Uzatımı: [tStart, tEnd] içinde kaybedilen kapsam içi günlerin tam toplamı
+    let missingActiveDays = 0;
+    for (const blk of mergedEligible) {
+      const ovStart = Math.max(tStart, blk.start);
+      const ovEnd = Math.min(tEnd, blk.end);
+      if (ovEnd >= ovStart) {
+        missingActiveDays += diffDaysInclusive(ovStart, ovEnd);
+      }
+    }
+
+    let telafiRequired = missingActiveDays > 0;
+    let telafiStart = null;
+    let telafiEnd = null;
+    let telafiDays = 0;
+
+    if (telafiRequired) {
+      telafiStart = idariRequired ? (idariEnd + 1) : (tEnd + 1);
+      telafiEnd = addDays(telafiStart, missingActiveDays - 1);
+
+      // Telafi dönemi içine yeni kapsam içi izin düşerse ötele
+      for (let g = 0; g < 8; g++) {
+        let extra = 0;
+        for (const blk of mergedEligible) {
+          const ovS = Math.max(telafiStart, blk.start);
+          const ovE = Math.min(telafiEnd, blk.end);
+          if (ovE >= ovS) extra += diffDaysInclusive(ovS, ovE);
+        }
+        const candidateEnd = addDays(telafiStart, missingActiveDays - 1) + extra;
+        if (candidateEnd > telafiEnd) telafiEnd = candidateEnd;
+        else break;
+      }
+      telafiDays = diffDaysInclusive(telafiStart, telafiEnd);
+    }
+
+    // 3. Performans Değerlendirmesi & Pencere
+    const finalEnd = telafiRequired ? telafiEnd : (idariRequired ? idariEnd : tEnd);
+    const dosyaTeslimDay = addDays(finalEnd, -45);
+    const totalWindowDays = diffDaysInclusive(tStart, finalEnd);
+    const idariActionDay = addDays(tEnd, -45);
+    const telafiActionDay = idariRequired ? idariEnd : addDays(tEnd, -45);
+
+    // 2547 Tek Seferde Uzatma Üst Sınırı
+    const maxSingleDays = cp.cadre === 'argor' ? 1095 : 1461;
+    const maxSingleYears = cp.cadre === 'argor' ? 3 : 4;
+    let legalWarning = '';
+    if (idariRequired && idariDays > maxSingleDays) {
+      legalWarning = `2547 sayılı Kanun uyarınca bu kadroda tek seferde en fazla ${maxSingleYears} yıl (${maxSingleDays} gün) uzatma yapılabilir. İdari Uzatma süresi (${idariDays} gün) bu sınırı aştığı için fasılalı/parçalı işlem önerilir.`;
+    } else if (telafiRequired && telafiDays > maxSingleDays) {
+      legalWarning = `2547 sayılı Kanun uyarınca bu kadroda tek seferde en fazla ${maxSingleYears} yıl (${maxSingleDays} gün) uzatma yapılabilir. Telafi Uzatımı süresi (${telafiDays} gün) bu sınırı aştığı için fasılalı/parçalı işlem önerilir.`;
+    }
+
+    const segments = buildTimelineSegments(tStart, tEnd, finalEnd, resolvedLeaves, idariRequired, idariStart, idariEnd, telafiRequired, telafiStart, telafiEnd);
+
+    return {
+      cp, tStart, tEnd, requiredActualDays, resolvedLeaves,
+      idariRequired, idariStart, idariEnd, idariDays, idariActionDay,
+      telafiRequired, telafiStart, telafiEnd, telafiDays, telafiActionDay,
+      finalEnd, dosyaTeslimDay, totalWindowDays, legalWarning, segments
+    };
+  }
+
+  function buildTimelineSegments(tStart, tEnd, finalEnd, resolvedLeaves, idariReq, idariStart, idariEnd, telafiReq, telafiStart, telafiEnd) {
+    const cuts = new Set([tStart, finalEnd + 1, tEnd + 1]);
+    if (idariReq) { cuts.add(idariStart); cuts.add(idariEnd + 1); }
+    if (telafiReq) { cuts.add(telafiStart); cuts.add(telafiEnd + 1); }
+
+    for (const lv of resolvedLeaves) {
+      if (lv.endDay >= tStart && lv.startDay <= finalEnd) {
+        cuts.add(Math.max(tStart, lv.startDay));
+        cuts.add(Math.min(finalEnd + 1, lv.endDay + 1));
+      }
+    }
+
+    const sortedCuts = Array.from(cuts).filter(c => c >= tStart && c <= finalEnd + 1).sort((a, b) => a - b);
+    const rawSegs = [];
+
+    for (let i = 0; i < sortedCuts.length - 1; i++) {
+      const s = sortedCuts[i];
+      const e = sortedCuts[i + 1] - 1;
+      if (e < s) continue;
+
+      const activeElig = resolvedLeaves.filter(l => l.eligible && l.startDay <= s && l.endDay >= e);
+      const activeInelig = resolvedLeaves.filter(l => !l.eligible && l.startDay <= s && l.endDay >= e);
+
+      let kind = 'work';
+      let label = 'Fiili Çalışma';
+      let detail = 'Görev süresinden düşer (fiili çalışma).';
+
+      if (activeElig.length > 0) {
+        kind = 'leave';
+        label = activeElig.map(x => x.shortLabel).join(' + ');
+        detail = 'Görev süresinden düşmez (değerlendirme süresine dahil edilmez, telafi edilir).';
+      } else if (telafiReq && s >= telafiStart && e <= telafiEnd) {
+        kind = 'telafi';
+        label = 'Telafi Uzatımı';
+        detail = 'Eksik fiili çalışma süresini tamamlar (performans değerlendirmesi yapılmadan verilen uzatma).';
+      } else if (activeInelig.length > 0) {
+        kind = 'ineligible';
+        label = 'Kapsam Dışı (' + activeInelig.map(x => x.shortLabel).join(' + ') + ')';
+        detail = 'Görev süresinden düşer (90 gün altı kapsam dışı izin).';
+      }
+
+      rawSegs.push({ start: s, end: e, days: diffDaysInclusive(s, e), kind, label, detail });
+    }
+
+    const compact = [];
+    for (const seg of rawSegs) {
+      const prev = compact[compact.length - 1];
+      if (prev && prev.kind === seg.kind && prev.label === seg.label && prev.end !== tEnd) {
+        prev.end = seg.end;
+        prev.days += seg.days;
+      } else {
+        compact.push(seg);
+      }
+    }
+    return compact;
+  }
+
+  /* ==========================================================================
+     6. SVG ZAMAN ÇİZELGESİ
+     ========================================================================== */
+  function renderTimelineSVG(res) {
+    const svg = document.getElementById('timelineSvg');
+    const W = 1000, H = 330, padL = 28, padR = 28, trackW = W - padL - padR;
+    const barY = 132, barH = 46;
+
+    const segs = res.segments;
+    const totalDays = Math.max(1, res.totalWindowDays);
+    const minPx = 36;
+
+    let widths = segs.map(s => (s.days / totalDays) * trackW);
+    let deficit = 0, flexSum = 0;
+    widths.forEach((w, i) => {
+      if (w < minPx) { deficit += (minPx - w); widths[i] = minPx; }
+      else { flexSum += (w - minPx); }
+    });
+    if (deficit > 0 && flexSum > 0) {
+      widths = widths.map(w => w > minPx ? w - deficit * ((w - minPx) / flexSum) : w);
+    }
+
+    const segCoords = [];
+    let curX = padL;
+    for (let i = 0; i < segs.length; i++) {
+      segCoords.push({ ...segs[i], x: curX, w: widths[i] });
+      curX += widths[i];
+    }
+
+    function dayToX(dayNum) {
+      if (dayNum <= res.tStart) return padL;
+      if (dayNum >= res.finalEnd) return padL + trackW;
+      for (const sc of segCoords) {
+        if (dayNum >= sc.start && dayNum <= sc.end) {
+          return sc.x + ((dayNum - sc.start) / Math.max(1, sc.days)) * sc.w;
+        }
+        if (dayNum === sc.end + 1) return sc.x + sc.w;
+      }
+      return padL + ((dayNum - res.tStart) / totalDays) * trackW;
+    }
+
+    const tEndX = dayToX(res.tEnd + 1);
+    const finalEndX = padL + trackW;
+    let parts = [];
+
+    parts.push(`
+      <defs>
+        <pattern id="leaveStripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="10" height="10" fill="#FEF3C7"/>
+          <line x1="0" y1="0" x2="0" y2="10" stroke="#FDE68A" stroke-width="5"/>
+        </pattern>
+        <marker id="arrowStart" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 8 1 L 2 5 L 8 9" fill="none" stroke="#0B2545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arrowEnd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 2 1 L 8 5 L 2 9" fill="none" stroke="#0B2545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF"/>
+      <!-- Tüm zaman çizelgesini kapsayan Performans Değerlendirme Penceresi arka plan vurgusu -->
+      <rect x="${padL - 8}" y="${barY - 18}" width="${trackW + 16}" height="${barH + 148}" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"/>
+    `);
+
+    // Segmentler
+    segCoords.forEach(sc => {
+      let fill = '#0B2545', stroke = '#0B2545', strokeDash = '', textColor = '#FFFFFF';
+      if (sc.kind === 'leave') {
+        fill = 'url(#leaveStripe)'; stroke = '#D97706'; textColor = '#92400E';
+      } else if (sc.kind === 'ineligible') {
+        fill = '#F1F5F9'; stroke = '#94A3B8'; strokeDash = 'stroke-dasharray="4,3"'; textColor = '#475569';
+      } else if (sc.kind === 'telafi') {
+        fill = '#D1FAE5'; stroke = '#059669'; textColor = '#065F46';
+      }
+
+      const showTwo = sc.w >= 108;
+      const showOne = sc.w >= 46;
+      const segYmd = formatYMD(sc.start, sc.end);
+      parts.push(`
+        <g class="svg-interactive" data-tt-title="${escapeAttr(sc.label)}" data-tt-date="${formatTR(sc.start)} – ${formatTR(sc.end)} (${segYmd})" data-tt-desc="${escapeAttr(sc.detail)}">
+          <rect x="${sc.x.toFixed(1)}" y="${barY}" width="${sc.w.toFixed(1)}" height="${barH}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5" ${strokeDash}/>
+          ${showTwo ? `
+            <text x="${(sc.x + sc.w / 2).toFixed(1)}" y="${barY + 20}" font-size="11.5" font-weight="700" fill="${textColor}" text-anchor="middle">${escapeHtml(truncate(sc.label, Math.floor(sc.w / 7)))}</text>
+            <text x="${(sc.x + sc.w / 2).toFixed(1)}" y="${barY + 35}" font-size="10.5" font-weight="600" fill="${textColor}" text-anchor="middle">${escapeHtml(segYmd)}</text>
+          ` : (showOne ? `
+            <text x="${(sc.x + sc.w / 2).toFixed(1)}" y="${barY + 27}" font-size="10.5" font-weight="700" fill="${textColor}" text-anchor="middle">${sc.days} g</text>
+          ` : '')}
+        </g>
+      `);
+    });
+
+    // Mevcut Sözleşme Bitiş Çizgisi
+    parts.push(`<line x1="${tEndX.toFixed(1)}" y1="${barY - 14}" x2="${tEndX.toFixed(1)}" y2="${barY + barH + 14}" stroke="#C8102E" stroke-width="2.5" stroke-dasharray="5,3"/>`);
+
+    // Üst İşlem Pinleri
+    const pins = [];
+    const circled = ['①', '②', '③', '④'];
+    let idx = 0;
+
+    if (res.idariRequired) {
+      pins.push({
+        num: circled[idx++], title: 'İdari Uzatma', sub: `${formatTR(res.idariStart)} – ${formatTR(res.idariEnd)}`,
+        x: tEndX, color: '#C8102E', bg: '#FFF1F2',
+        ttDesc: `Sözleşme izinde/görevlendirmede dolduğu için ${formatTR(res.idariActionDay)} tarihine kadar performans değerlendirmesi yapılmadan ${formatYMD(res.idariStart, res.idariEnd)} İdari Uzatma yapılır.`
+      });
+    }
+    if (res.telafiRequired) {
+      pins.push({
+        num: circled[idx++], title: 'Telafi Uzatımı', sub: `${formatYMD(res.telafiStart, res.telafiEnd)} (${formatTR(res.telafiStart)})`,
+        x: res.idariRequired ? dayToX(res.telafiStart) : tEndX, color: '#059669', bg: '#ECFDF5',
+        ttDesc: `${formatTR(res.telafiStart)} – ${formatTR(res.telafiEnd)} arası eksik kalan fiili çalışma süresi kadar performans değerlendirmesi yapılmadan Telafi Uzatımı yapılır.`
+      });
+    }
+    pins.push({
+      num: circled[idx++], title: 'Dosya Teslimi', sub: `${formatTR(res.dosyaTeslimDay)} (-45 g)`,
+      x: dayToX(res.dosyaTeslimDay), color: '#1D4ED8', bg: '#EFF6FF',
+      ttDesc: `Görev süresi bitiminden 45 gün önce (${formatTR(res.dosyaTeslimDay)}) faaliyet dosyası teslim edilir.`
+    });
+    pins.push({
+      num: circled[idx++], title: 'Performans Değ.', sub: formatTR(res.finalEnd),
+      x: finalEndX, color: '#0B2545', bg: '#EEF2F6',
+      ttDesc: `${formatTR(res.tStart)} – ${formatTR(res.finalEnd)} dönemindeki tüm faaliyetler üzerinden Performans Değerlendirmesi yapılır.`
+    });
+
+    const pinW = 152, pinH = 38, rowY = [14, 64];
+    const placed = [[], []];
+    const pinStems = [];
+    const pinBoxes = [];
+
+    pins.forEach(pin => {
+      let boxX = Math.max(8, Math.min(W - pinW - 8, pin.x - pinW / 2));
+      const overlaps = (row, x) => placed[row].some(([a, b]) => x < b + 6 && (x + pinW) > a - 6);
+
+      let rowIdx = 1;
+      if (!overlaps(1, boxX)) {
+        rowIdx = 1;
+      } else if (!overlaps(0, boxX)) {
+        rowIdx = 0;
+      } else {
+        rowIdx = placed[0].length <= placed[1].length ? 0 : 1;
+        for (let shift = 16; shift <= 140; shift += 16) {
+          if (boxX - shift >= 8 && !overlaps(rowIdx, boxX - shift)) { boxX -= shift; break; }
+          if (boxX + shift <= W - pinW - 8 && !overlaps(rowIdx, boxX + shift)) { boxX += shift; break; }
+        }
+      }
+      placed[rowIdx].push([boxX, boxX + pinW]);
+      const boxY = rowY[rowIdx];
+      const stemTopX = Math.max(boxX + 10, Math.min(boxX + pinW - 10, pin.x));
+
+      pinStems.push(`
+        <line x1="${stemTopX.toFixed(1)}" y1="${boxY + pinH}" x2="${pin.x.toFixed(1)}" y2="${barY}" stroke="${pin.color}" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <circle cx="${pin.x.toFixed(1)}" cy="${barY}" r="4.5" fill="${pin.color}" stroke="#FFFFFF" stroke-width="1.5"/>
+      `);
+
+      pinBoxes.push(`
+        <g class="svg-interactive" data-tt-title="${escapeAttr(pin.num + ' ' + pin.title)}" data-tt-date="${escapeAttr(pin.sub)}" data-tt-desc="${escapeAttr(pin.ttDesc)}">
+          <rect x="${boxX.toFixed(1)}" y="${boxY}" width="${pinW}" height="${pinH}" rx="6" fill="${pin.bg}" stroke="${pin.color}" stroke-width="1.5"/>
+          <text x="${(boxX + pinW / 2).toFixed(1)}" y="${boxY + 15}" font-size="11" font-weight="700" fill="${pin.color}" text-anchor="middle">${escapeHtml(pin.num + ' ' + pin.title)}</text>
+          <text x="${(boxX + pinW / 2).toFixed(1)}" y="${boxY + 30}" font-size="9.8" font-weight="600" fill="#334155" text-anchor="middle">${escapeHtml(truncate(pin.sub, 24))}</text>
+        </g>
+      `);
+    });
+
+    parts.push(pinStems.join(''));
+    parts.push(pinBoxes.join(''));
+
+    // Alt Tarih Ekseni (Kırılım Noktaları)
+    const tickMap = new Map();
+    const addTick = (day, x, flags) => {
+      const key = Math.round(x);
+      const existing = tickMap.get(key);
+      if (!existing) {
+        tickMap.set(key, { day, x, isStart: !!flags.isStart, isEnd: !!flags.isEnd, isFinal: !!flags.isFinal });
+      } else {
+        if (flags.isEnd) { existing.day = day; existing.isEnd = true; }
+        if (flags.isFinal) { existing.day = day; existing.isFinal = true; }
+        if (flags.isStart) { existing.isStart = true; }
+      }
+    };
+
+    addTick(res.tStart, padL, { isStart: true });
+    segCoords.forEach(sc => {
+      addTick(sc.start, sc.x, {});
+    });
+    addTick(res.tEnd, tEndX, { isEnd: true });
+    addTick(res.finalEnd, finalEndX, { isFinal: true });
+
+    const ticks = Array.from(tickMap.values()).sort((a, b) => a.x - b.x);
+    const lastTickXByRow = [-999, -999];
+
+    ticks.forEach(tk => {
+      let tRow = 0;
+      if (tk.x - lastTickXByRow[0] >= 72) {
+        tRow = 0;
+      } else if (tk.x - lastTickXByRow[1] >= 72) {
+        tRow = 1;
+      } else if (tk.isStart || tk.isEnd || tk.isFinal) {
+        tRow = lastTickXByRow[0] <= lastTickXByRow[1] ? 0 : 1;
+      } else {
+        return;
+      }
+      lastTickXByRow[tRow] = tk.x;
+      const yPos = tRow === 0 ? (barY + barH + 20) : (barY + barH + 36);
+      const lineEndY = tRow === 0 ? (barY + barH + 7) : (barY + barH + 23);
+      const anchor = tk.x < 55 ? 'start' : (tk.x > W - 55 ? 'end' : 'middle');
+      const col = tk.isEnd ? '#C8102E' : (tk.isFinal ? '#0B2545' : '#475569');
+      const weight = (tk.isEnd || tk.isFinal) ? '700' : '600';
+      parts.push(`
+        <line x1="${tk.x.toFixed(1)}" y1="${barY + barH}" x2="${tk.x.toFixed(1)}" y2="${lineEndY}" stroke="${col}" stroke-width="1.3"/>
+        <text x="${tk.x.toFixed(1)}" y="${yPos}" font-size="10.5" font-weight="${weight}" fill="${col}" text-anchor="${anchor}">${formatTR(tk.day)}</text>
+      `);
+    });
+
+    // Alt Bant — Tüm Zaman Çizelgesini Kapsayan Performans Değerlendirme Penceresi Braketi
+    const brY = 250;
+    const totalYMD = formatYMD(res.tStart, res.finalEnd);
+    const actualYMD = formatYMD(res.tStart, res.tEnd);
+    const winTxt = `Performans Değerlendirme Penceresi: ${formatTR(res.tStart)} – ${formatTR(res.finalEnd)}  •  Toplam: ${totalYMD}  |  Fiili Çalışma: ${actualYMD}`;
+    parts.push(`
+      <!-- İki uçtan ana çubuğa bağlanan dikey kılavuz çizgileri -->
+      <line x1="${padL}" y1="${barY + barH}" x2="${padL}" y2="${brY + 4}" stroke="#0B2545" stroke-width="1.4" stroke-dasharray="3,2"/>
+      <line x1="${padL + trackW}" y1="${barY + barH}" x2="${padL + trackW}" y2="${brY + 4}" stroke="#0B2545" stroke-width="1.4" stroke-dasharray="3,2"/>
+      <!-- Çift taraflı ok çizgisi -->
+      <line x1="${padL + 3}" y1="${brY}" x2="${padL + trackW - 3}" y2="${brY}" stroke="#0B2545" stroke-width="2" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
+      <rect x="${padL}" y="${brY + 12}" width="${trackW}" height="32" rx="6" fill="#0B2545"/>
+      <text x="${W / 2}" y="${brY + 32}" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">${escapeHtml(winTxt)}</text>
+    `);
+
+    svg.innerHTML = parts.join('');
+    bindSvgTooltips();
+  }
+
+  /* ==========================================================================
+     7. KARAR KARTLARI, KRONOLOJİK ÖZET VE İZİN KARTI DURUM GÜNCELLEME
+     ========================================================================== */
+  function renderOutputsOnly() {
+    const res = calculateScenario();
+
+    document.getElementById('baseEndText').textContent = formatTR(res.tEnd);
+    document.getElementById('baseDaysText').textContent = `(${formatYMD(res.tStart, res.tEnd)} / ${res.requiredActualDays} gün)`;
+    document.getElementById('timelineHeaderMeta').textContent = `${res.cp.label} • ${formatTR(res.tStart)} – ${formatTR(res.finalEnd)}`;
+
+    const totalYMD = formatYMD(res.tStart, res.finalEnd);
+    const actualYMD = formatYMD(res.tStart, res.tEnd);
+
+    // İzin kartlarındaki durum rozetlerini ve uyarılarını DOM'u bozmadan yerinde güncelle
+    state.leaves.forEach(lv => {
+      const cardEl = document.querySelector(`.leave-item[data-id="${lv.id}"]`);
+      if (!cardEl) return;
+      const r = resolveLeave(lv);
+      if (!r) return;
+
+      const pill = cardEl.querySelector('.leave-status-pill');
+      const warn = cardEl.querySelector('.leave-warning-banner');
+      const rangeSpan = cardEl.querySelector('.js-lv-range');
+      const daysSpan = cardEl.querySelector('.js-lv-days');
+
+      cardEl.classList.toggle('is-ineligible', !r.eligible);
+      if (r.eligible) {
+        pill.className = 'leave-status-pill ok';
+        pill.textContent = `✓ Kapsam Dahilinde • ${formatYMD(r.startDay, r.endDay)}`;
+        warn.classList.remove('visible');
+      } else {
+        pill.className = 'leave-status-pill warn';
+        pill.textContent = `⚠ Kapsam Dışı (<90 gün) • ${r.days} gün`;
+        warn.textContent = `⚠ Kapsam Dışı (<90 gün) — Görev süresinden düşer, telafi verilmez.`;
+        warn.classList.add('visible');
+      }
+      if (rangeSpan) rangeSpan.textContent = `${formatTR(r.startDay)} – ${formatTR(r.endDay)}`;
+      if (daysSpan) daysSpan.textContent = formatYMDWithDays(r.startDay, r.endDay);
+    });
+
+    // Yasal uyarı
+    const alertEl = document.getElementById('legalAlert');
+    if (res.legalWarning) {
+      alertEl.textContent = '⚠️ ' + res.legalWarning;
+      alertEl.classList.add('visible');
+    } else {
+      alertEl.classList.remove('visible');
+    }
+
+    // 4 Karar Kartı
+    const cIdari = document.getElementById('cardIdari');
+    if (res.idariRequired) {
+      cIdari.innerHTML = `
+        <span class="dc-eyebrow">1. İdari Uzatma</span>
+        <div class="dc-main" style="color: var(--agu-crimson);">${formatTR(res.idariStart)} – ${formatTR(res.idariEnd)}</div>
+        <p class="dc-sub"><strong>Süre:</strong> ${formatYMDWithDays(res.idariStart, res.idariEnd)}</p>
+        <p class="dc-sub"><strong>İşlem Zamanı:</strong> Mevcut bitişten 45 gün önce (<strong>${formatTR(res.idariActionDay)}</strong>)</p>
+        <div class="dc-highlight">Performans değerlendirmesi yapılmaksızın yalnızca izin/görevlendirme bitimine kadar kadro devamlılığı için yapılır.</div>
+      `;
+    } else {
+      cIdari.innerHTML = `
+        <span class="dc-eyebrow">1. İdari Uzatma</span>
+        <div class="dc-main" style="color: var(--text-muted);">Gerekmiyor</div>
+        <p class="dc-sub">Sözleşme bitim tarihinde (${formatTR(res.tEnd)}) personel fiilen görevdedir.</p>
+      `;
+    }
+
+    const cTelafi = document.getElementById('cardTelafi');
+    if (res.telafiRequired) {
+      cTelafi.innerHTML = `
+        <span class="dc-eyebrow">2. Telafi Uzatımı</span>
+        <div class="dc-main" style="color: var(--agu-emerald);">${formatTR(res.telafiStart)} – ${formatTR(res.telafiEnd)}</div>
+        <p class="dc-sub"><strong>Süre:</strong> ${formatYMDWithDays(res.telafiStart, res.telafiEnd)}</p>
+        <p class="dc-sub"><strong>İşlem Zamanı:</strong> ${res.idariRequired ? `İzin/görevlendirme bitişinde (${formatTR(res.idariEnd)})` : `Mevcut bitişten 45 gün önce (${formatTR(res.telafiActionDay)})`}</p>
+        <div class="dc-highlight">Eksik kalan fiili çalışma süresi kadar performans değerlendirmesi yapılmadan telafi uzatımı yapılır.</div>
+      `;
+    } else {
+      cTelafi.innerHTML = `
+        <span class="dc-eyebrow">2. Telafi Uzatımı</span>
+        <div class="dc-main" style="color: var(--text-muted);">Gerekmiyor</div>
+        <p class="dc-sub">Kapsam dahilinde izin veya görevlendirme kesintisi bulunmamaktadır.</p>
+      `;
+    }
+
+    document.getElementById('cardPerf').innerHTML = `
+      <span class="dc-eyebrow">3. Performans Değerlendirmesi</span>
+      <div class="dc-main" style="color: var(--agu-blue);">${formatTR(res.finalEnd)}</div>
+      <p class="dc-sub"><strong>Dosya Teslim Tarihi (-45 gün):</strong> <strong>${formatTR(res.dosyaTeslimDay)}</strong></p>
+      <p class="dc-sub"><strong>Dönem:</strong> ${res.cp.label}</p>
+      <div class="dc-highlight">Telafi süresi sonunda personel faaliyet dosyasını sunarak olağan performans değerlendirmesine tabi tutulur.</div>
+    `;
+
+    document.getElementById('cardWindow').innerHTML = `
+      <span class="dc-eyebrow">4. Puanlanacak Faaliyet Aralığı</span>
+      <div class="dc-main" style="color: var(--agu-navy);">${formatTR(res.tStart)} – ${formatTR(res.finalEnd)}</div>
+      <p class="dc-sub"><strong>Toplam Süre:</strong> ${totalYMD} <span style="color:var(--text-light);">(${res.totalWindowDays} gün)</span></p>
+      <p class="dc-sub"><strong>Fiili Çalışma Süresi:</strong> ${actualYMD} <span style="color:var(--text-light);">(${res.requiredActualDays} gün)</span></p>
+      <div class="dc-highlight">Normal koşullarda son 1 veya 2 yıllık faaliyetler değerlendirilir; ancak bu süreçte araya izin/görevlendirme süreleri girdiği için yeni bir değerlendirme dönemi başlamaz. Bir önceki performans değerlendirmesinden sonraki tüm faaliyetler (izne çıkmadan önce yapılan eğitim, komisyon/yönetim, proje ve yayın faaliyetleri, izin/görevlendirme sürecinde AGÜ adresli yayımlanan yayınlar ile telafi dönemindeki tüm çalışmalar) bu değerlendirmede esas alınır.</div>
+    `;
+
+    // Timeline altındaki özet bandı
+    document.getElementById('timelineSummaryBand').innerHTML = `
+      <div class="tsb-badges">
+        <span class="tsb-badge">Toplam Süre: <strong>${totalYMD}</strong> (${res.totalWindowDays} gün)</span>
+        <span class="tsb-badge tsb-actual">Fiili Çalışma Süresi: <strong>${actualYMD}</strong> (${res.requiredActualDays} gün)</span>
+      </div>
+      <span class="tsb-note">Bir önceki performans değerlendirmesinden (${formatTR(res.tStart)}) itibaren tüm faaliyetler esas alınır.</span>
+    `;
+
+    // Kronolojik Özet Listesi
+    const ms = [];
+    ms.push({ day: res.tStart, cls: '', title: 'Değerlendirme Dönemi Başlangıcı', desc: `${res.cp.label} başlar.` });
+    if (res.idariRequired) {
+      ms.push({ day: res.idariActionDay, cls: 'ms-red', title: 'İdari Uzatma İşlemi (-45 gün)', desc: `${formatTR(res.idariStart)} – ${formatTR(res.idariEnd)} (${formatYMD(res.idariStart, res.idariEnd)}) performans değerlendirmesi yapılmadan İdari Uzatma yapılır.` });
+    }
+    if (res.telafiRequired) {
+      ms.push({ day: res.telafiStart, cls: 'ms-emerald', title: 'Telafi Uzatımı Başlangıcı', desc: `${formatTR(res.telafiStart)} – ${formatTR(res.telafiEnd)} (${formatYMD(res.telafiStart, res.telafiEnd)}) performans değerlendirmesi yapılmadan Telafi Uzatımı yapılır.` });
+    }
+    ms.push({ day: res.dosyaTeslimDay, cls: 'ms-blue', title: 'Dosya Teslim Tarihi (-45 gün)', desc: 'Performans değerlendirme dosyası birime sunulur.' });
+    ms.push({ day: res.finalEnd, cls: '', title: 'Nihai Performans Değerlendirmesi', desc: `${formatTR(res.tStart)} – ${formatTR(res.finalEnd)} aralığındaki tüm faaliyetler puanlanır.` });
+    ms.sort((a, b) => a.day - b.day);
+
+    document.getElementById('milestoneList').innerHTML = ms.map(item => `
+      <li class="milestone-item ${item.cls}">
+        <div class="ms-date">${formatTR(item.day)}</div>
+        <div class="ms-title">${escapeHtml(item.title)}</div>
+        <div class="ms-desc">${escapeHtml(item.desc)}</div>
+      </li>
+    `).join('');
+
+    renderTimelineSVG(res);
+  }
+
+  /* ==========================================================================
+     8. İZİN LİSTESİ DOM OLUŞTURMA (YALNIZCA EKLEME/SİLME/MOD DEĞİŞİMİNDE)
+     ========================================================================== */
+  function buildLeaveCardElement(lv) {
+    const meta = LEAVE_TYPES[lv.type] || LEAVE_TYPES['108B'];
+    const r = resolveLeave(lv);
+    const startTR = formatTR(parseISODate(lv.start));
+    const endISO = lv.end || (r ? formatISO(r.endDay) : lv.start);
+    const endTR = formatTR(parseISODate(endISO));
+
+    const div = document.createElement('div');
+    div.className = 'leave-item';
+    div.dataset.id = String(lv.id);
+
+    div.innerHTML = `
+      <div class="leave-item-top">
+        <span class="leave-status-pill ok">✓ Kapsam Dahilinde</span>
+        <button type="button" class="btn btn-danger-ghost js-remove-leave">✕ Sil</button>
+      </div>
+      <div class="leave-grid">
+        <div class="leave-grid-full">
+          <label class="form-label">İzin / Görevlendirme Türü</label>
+          <select class="form-control js-lv-type">
+            ${Object.entries(LEAVE_TYPES).map(([k, v]) => `<option value="${k}" ${lv.type === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Başlangıç Tarihi</label>
+          <div class="hybrid-date-wrap">
+            <input type="text" class="hybrid-date-text js-lv-start-text" inputmode="numeric" placeholder="GG.AA.YYYY" maxlength="10" value="${startTR}" autocomplete="off">
+            <button type="button" class="hybrid-cal-btn js-lv-start-cal" title="Takvimden seç" aria-label="Takvimden seç">📅</button>
+            <input type="date" class="hybrid-native-date js-lv-start-native" tabindex="-1" aria-hidden="true" value="${lv.start}">
+          </div>
+          <div class="field-error-msg js-lv-start-err">Geçerli tarih giriniz (GG.AA.YYYY).</div>
+        </div>
+        <div>
+          <div class="mode-toggle">
+            <button type="button" class="js-mode-dur ${lv.mode !== 'endDate' ? 'active' : ''}">Süre Gir</button>
+            <button type="button" class="js-mode-end ${lv.mode === 'endDate' ? 'active' : ''}">Bitiş Tarihi</button>
+          </div>
+          <div class="js-dur-box" style="${lv.mode === 'endDate' ? 'display:none;' : ''}">
+            <div class="dur-inputs">
+              <input type="number" min="1" max="1500" class="form-control js-lv-val" value="${lv.val}">
+              <select class="form-control js-lv-unit">
+                <option value="days" ${lv.unit === 'days' ? 'selected' : ''}>Gün</option>
+                <option value="weeks" ${lv.unit === 'weeks' ? 'selected' : ''}>Hafta</option>
+                <option value="months" ${lv.unit === 'months' ? 'selected' : ''}>Ay</option>
+              </select>
+            </div>
+          </div>
+          <div class="js-end-box" style="${lv.mode === 'endDate' ? '' : 'display:none;'}">
+            <div class="hybrid-date-wrap">
+              <input type="text" class="hybrid-date-text js-lv-end-text" inputmode="numeric" placeholder="GG.AA.YYYY" maxlength="10" value="${endTR}" autocomplete="off">
+              <button type="button" class="hybrid-cal-btn js-lv-end-cal" title="Takvimden seç" aria-label="Takvimden seç">📅</button>
+              <input type="date" class="hybrid-native-date js-lv-end-native" tabindex="-1" aria-hidden="true" value="${endISO}">
+            </div>
+            <div class="field-error-msg js-lv-end-err">Geçerli tarih giriniz (GG.AA.YYYY).</div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-pills js-quick-pills">
+        ${meta.quick.map(q => `<button type="button" class="q-pill" data-val="${q.val}" data-unit="${q.unit}">${q.label}</button>`).join('')}
+      </div>
+      <div class="leave-warning-banner"></div>
+      <div class="leave-dates-summary">
+        <span><strong>Aralık:</strong> <span class="js-lv-range"></span></span>
+        <span><strong>Toplam:</strong> <span class="js-lv-days"></span></span>
+      </div>
+    `;
+
+    // Olayları bağla (DOM yeniden oluşturulmadan sadece state + çıktı güncellenir)
+    const typeSel = div.querySelector('.js-lv-type');
+    const quickWrap = div.querySelector('.js-quick-pills');
+    const valInput = div.querySelector('.js-lv-val');
+    const unitSel = div.querySelector('.js-lv-unit');
+    const durBox = div.querySelector('.js-dur-box');
+    const endBox = div.querySelector('.js-end-box');
+    const btnModeDur = div.querySelector('.js-mode-dur');
+    const btnModeEnd = div.querySelector('.js-mode-end');
+    const endTextEl = div.querySelector('.js-lv-end-text');
+    const endNativeEl = div.querySelector('.js-lv-end-native');
+
+    attachHybridDate(
+      div.querySelector('.js-lv-start-text'),
+      div.querySelector('.js-lv-start-native'),
+      div.querySelector('.js-lv-start-cal'),
+      div.querySelector('.js-lv-start-err'),
+      iso => {
+        lv.start = iso;
+        clearActivePreset();
+        renderOutputsOnly();
+      }
+    );
+
+    attachHybridDate(
+      endTextEl,
+      endNativeEl,
+      div.querySelector('.js-lv-end-cal'),
+      div.querySelector('.js-lv-end-err'),
+      iso => {
+        lv.end = iso;
+        clearActivePreset();
+        renderOutputsOnly();
+      }
+    );
+
+    typeSel.addEventListener('change', () => {
+      lv.type = typeSel.value;
+      const m = LEAVE_TYPES[lv.type];
+      quickWrap.innerHTML = m.quick.map(q => `<button type="button" class="q-pill" data-val="${q.val}" data-unit="${q.unit}">${q.label}</button>`).join('');
+      if (lv.type === '104A') {
+        lv.mode = 'duration';
+        lv.val = 24;
+        lv.unit = 'weeks';
+        valInput.value = '24';
+        unitSel.value = 'weeks';
+        durBox.style.display = '';
+        endBox.style.display = 'none';
+        btnModeDur.classList.add('active');
+        btnModeEnd.classList.remove('active');
+      }
+      clearActivePreset();
+      renderOutputsOnly();
+    });
+
+    valInput.addEventListener('input', () => {
+      const parsed = parseInt(valInput.value, 10);
+      if (!isNaN(parsed) && parsed > 0) {
+        lv.val = parsed;
+        clearActivePreset();
+        renderOutputsOnly();
+      }
+    });
+
+    unitSel.addEventListener('change', () => {
+      lv.unit = unitSel.value;
+      clearActivePreset();
+      renderOutputsOnly();
+    });
+
+    btnModeDur.addEventListener('click', () => {
+      lv.mode = 'duration';
+      durBox.style.display = '';
+      endBox.style.display = 'none';
+      btnModeDur.classList.add('active');
+      btnModeEnd.classList.remove('active');
+      clearActivePreset();
+      renderOutputsOnly();
+    });
+
+    btnModeEnd.addEventListener('click', () => {
+      lv.mode = 'endDate';
+      const curRes = resolveLeave(lv);
+      if (curRes) {
+        lv.end = formatISO(curRes.endDay);
+        endTextEl.value = formatTR(curRes.endDay);
+        endNativeEl.value = lv.end;
+      }
+      durBox.style.display = 'none';
+      endBox.style.display = '';
+      btnModeEnd.classList.add('active');
+      btnModeDur.classList.remove('active');
+      clearActivePreset();
+      renderOutputsOnly();
+    });
+
+    quickWrap.addEventListener('click', e => {
+      const btn = e.target.closest('.q-pill');
+      if (!btn) return;
+      lv.mode = 'duration';
+      lv.val = parseInt(btn.dataset.val, 10);
+      lv.unit = btn.dataset.unit;
+      valInput.value = String(lv.val);
+      unitSel.value = lv.unit;
+      durBox.style.display = '';
+      endBox.style.display = 'none';
+      btnModeDur.classList.add('active');
+      btnModeEnd.classList.remove('active');
+      clearActivePreset();
+      renderOutputsOnly();
+    });
+
+    div.querySelector('.js-remove-leave').addEventListener('click', () => {
+      state.leaves = state.leaves.filter(x => x.id !== lv.id);
+      clearActivePreset();
+      rebuildLeavesList();
+      renderOutputsOnly();
+    });
+
+    return div;
+  }
+
+  function rebuildLeavesList() {
+    const container = document.getElementById('leavesContainer');
+    container.innerHTML = '';
+    if (!state.leaves.length) {
+      container.innerHTML = `<div class="empty-leaves">Henüz izin veya kurum dışı görevlendirme eklenmedi.<br><strong>"+ İzin / Görevlendirme Ekle"</strong> butonunu veya yukarıdaki hazır vakaları kullanabilirsiniz.</div>`;
+      return;
+    }
+    state.leaves.forEach(lv => container.appendChild(buildLeaveCardElement(lv)));
+  }
+
+  function clearActivePreset() {
+    state.activePreset = null;
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(b => b.classList.remove('active'));
+  }
+
+  function syncHeaderControls() {
+    document.getElementById('cadrePeriodSelect').value = state.cadrePeriod;
+    const d = parseISODate(state.startDate);
+    document.getElementById('startDateText').value = d !== null ? formatTR(d) : '';
+    document.getElementById('startDateNative').value = state.startDate;
+    document.getElementById('startDateText').classList.remove('is-invalid');
+    document.getElementById('startDateErr').classList.remove('visible');
+
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === state.activePreset);
+    });
+  }
+
+  /* ==========================================================================
+     9. TOOLTIP, URL PAYLAŞIMI VE YARDIMCILAR
+     ========================================================================== */
+  function bindSvgTooltips() {
+    const tt = document.getElementById('chartTooltip');
+    const nodes = document.querySelectorAll('#timelineSvg .svg-interactive');
+
+    function showTT(e, el) {
+      tt.innerHTML = `<strong>${escapeHtml(el.dataset.ttTitle)}</strong><div class="tt-date">${escapeHtml(el.dataset.ttDate)}</div><div>${escapeHtml(el.dataset.ttDesc)}</div>`;
+      tt.classList.add('show');
+      moveTT(e);
+    }
+    function moveTT(e) {
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      tt.style.left = Math.min(window.innerWidth - 305, cx + 14) + 'px';
+      tt.style.top = Math.max(12, cy - 70) + 'px';
+    }
+    function hideTT() { tt.classList.remove('show'); }
+
+    nodes.forEach(el => {
+      el.addEventListener('mouseenter', e => showTT(e, el));
+      el.addEventListener('mousemove', moveTT);
+      el.addEventListener('mouseleave', hideTT);
+      el.addEventListener('touchstart', e => showTT(e, el), { passive: true });
+    });
+  }
+
+  document.addEventListener('touchstart', e => {
+    if (!e.target.closest('.svg-interactive')) {
+      document.getElementById('chartTooltip').classList.remove('show');
+    }
+  }, { passive: true });
+
+  function showToast(msg) {
+    const t = document.getElementById('toastBox');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function encodeStateParam() {
+    const payload = {
+      cp: state.cadrePeriod,
+      s: state.startDate,
+      l: state.leaves.map(x => [x.type, x.start, x.mode, x.val, x.unit, x.end || ''])
+    };
+    return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  }
+
+  function tryLoadFromURL() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('s') || (window.location.hash.startsWith('#s=') ? window.location.hash.slice(3) : null);
+      if (!raw) return false;
+      const p = JSON.parse(decodeURIComponent(escape(atob(raw))));
+      if (!p || !p.s) return false;
+      state.cadrePeriod = CADRE_PERIODS[p.cp] ? p.cp : 'argor_24';
+      state.startDate = p.s;
+      state.leaves = (p.l || []).map(arr => ({
+        id: leaveIdCounter++,
+        type: LEAVE_TYPES[arr[0]] ? arr[0] : '108B',
+        start: arr[1] || p.s,
+        mode: arr[2] || 'duration',
+        val: arr[3] || 6,
+        unit: arr[4] || 'months',
+        end: arr[5] || ''
+      }));
+      state.activePreset = null;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyScenarioLink() {
+    const encoded = encodeStateParam();
+    const baseUrl = window.location.href.split('?')[0].split('#')[0];
+    const url = `${baseUrl}?s=${encodeURIComponent(encoded)}`;
+    try { window.history.replaceState(null, '', `?s=${encodeURIComponent(encoded)}`); } catch (e) {}
+
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('✓ Senaryo linki panoya kopyalandı!');
+    } catch (e) {
+      showToast('Link adres çubuğuna işlendi.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function loadPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    state.cadrePeriod = p.cadrePeriod;
+    state.startDate = p.startDate;
+    state.leaves = p.leaves.map(l => ({ ...l, id: leaveIdCounter++ }));
+    state.activePreset = key;
+    syncHeaderControls();
+    rebuildLeavesList();
+    renderOutputsOnly();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+  function escapeAttr(str) { return escapeHtml(str); }
+  function truncate(str, max) { return max < 5 ? '' : (str.length > max ? str.slice(0, max - 1) + '…' : str); }
+
+  /* ==========================================================================
+     10. BAŞLATMA VE OLAY DİNLEYİCİLERİ
+     ========================================================================== */
+  attachHybridDate(
+    document.getElementById('startDateText'),
+    document.getElementById('startDateNative'),
+    document.getElementById('startDateCalBtn'),
+    document.getElementById('startDateErr'),
+    iso => {
+      state.startDate = iso;
+      clearActivePreset();
+      renderOutputsOnly();
+    }
+  );
+
+  document.getElementById('cadrePeriodSelect').addEventListener('change', e => {
+    state.cadrePeriod = e.target.value;
+    clearActivePreset();
+    renderOutputsOnly();
+  });
+
+  document.getElementById('btnAlignOct1').addEventListener('click', () => {
+    const d = parseISODate(state.startDate);
+    const y = d !== null ? dayToYMD(d).y : 2024;
+    state.startDate = `${y}-10-01`;
+    clearActivePreset();
+    syncHeaderControls();
+    renderOutputsOnly();
+  });
+
+  document.getElementById('btnAddLeave').addEventListener('click', () => {
+    const baseStart = parseISODate(state.startDate) ?? parseISODate('2024-10-01');
+    let nextStart = addMonths(baseStart, 4);
+    if (state.leaves.length > 0) {
+      const last = resolveLeave(state.leaves[state.leaves.length - 1]);
+      if (last) nextStart = last.endDay + 1;
+    }
+    state.leaves.push({
+      id: leaveIdCounter++,
+      type: '108B',
+      start: formatISO(nextStart),
+      mode: 'duration',
+      val: 6,
+      unit: 'months',
+      end: ''
+    });
+    clearActivePreset();
+    rebuildLeavesList();
+    renderOutputsOnly();
+  });
+
+  document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.cadrePeriod = 'argor_24';
+    state.startDate = '2024-10-01';
+    state.leaves = [];
+    state.activePreset = null;
+    syncHeaderControls();
+    rebuildLeavesList();
+    renderOutputsOnly();
+  });
+
+  document.getElementById('btnCopyLink').addEventListener('click', copyScenarioLink);
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+  if (tryLoadFromURL()) {
+    syncHeaderControls();
+    rebuildLeavesList();
+    renderOutputsOnly();
+  } else {
+    loadPreset('vaka2');
+  }
+})();
+</script>
+</body>
+</html>
