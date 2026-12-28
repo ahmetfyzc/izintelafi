@@ -1047,17 +1047,16 @@
             <label class="form-label" for="startDateText">Önceki Performans Değerlendirmesi (Atama Başlangıç) Tarihi</label>
             <div class="hybrid-date-row">
               <div class="hybrid-date-wrap" id="startDateHybridWrap">
-                <input type="text" id="startDateText" class="hybrid-date-text" inputmode="numeric" placeholder="GG.AA.YYYY" maxlength="10" value="01.10.2024" autocomplete="off">
+                <input type="text" id="startDateText" class="hybrid-date-text" inputmode="numeric" placeholder="GG.AA.YYYY" maxlength="10" value="30.09.2024" autocomplete="off">
                 <button type="button" class="hybrid-cal-btn" id="startDateCalBtn" title="Takvimden seç" aria-label="Takvimden tarih seç">📅</button>
-                <input type="date" id="startDateNative" class="hybrid-native-date" tabindex="-1" aria-hidden="true" value="2024-10-01">
+                <input type="date" id="startDateNative" class="hybrid-native-date" tabindex="-1" aria-hidden="true" value="2024-09-30">
               </div>
-              <button type="button" class="btn btn-outline" id="btnAlignOct1" title="Seçili yılın 1 Ekim tarihine hizala">01.10’a Hizala</button>
             </div>
             <div class="field-error-msg" id="startDateErr">Geçerli bir tarih giriniz (GG.AA.YYYY).</div>
           </div>
 
           <div class="info-pill">
-            <span><strong>Standart Sözleşme Bitişi:</strong> <span id="baseEndText">30.09.2026</span></span>
+            <span><strong>Standart Sözleşme Bitişi:</strong> <span id="baseEndText">29.09.2026</span></span>
             <span id="baseDaysText">(730 gün)</span>
           </div>
         </div>
@@ -1288,7 +1287,7 @@
   const PRESETS = {
     vaka1: {
       cadrePeriod: 'argor_24',
-      startDate: '2024-10-01',
+      startDate: '2024-09-30',
       leaves: [
         { type: '104A', start: '2025-02-01', mode: 'duration', val: 24, unit: 'weeks', end: '' },
         { type: '108B', start: '2025-07-19', mode: 'duration', val: 6, unit: 'months', end: '' }
@@ -1296,14 +1295,14 @@
     },
     vaka2: {
       cadrePeriod: 'argor_24',
-      startDate: '2024-10-01',
+      startDate: '2024-09-30',
       leaves: [
         { type: 'POSTDOC', start: '2026-04-01', mode: 'duration', val: 12, unit: 'months', end: '' }
       ]
     },
     vaka3: {
       cadrePeriod: 'argor_24',
-      startDate: '2024-10-01',
+      startDate: '2024-09-30',
       leaves: [
         { type: '104A', start: '2025-01-01', mode: 'duration', val: 24, unit: 'weeks', end: '' },
         { type: '108B', start: '2025-06-18', mode: 'duration', val: 24, unit: 'months', end: '' }
@@ -1311,7 +1310,7 @@
     },
     vaka4: {
       cadrePeriod: 'argor_12_cond',
-      startDate: '2025-10-01',
+      startDate: '2025-09-30',
       leaves: [
         { type: '104A', start: '2026-02-01', mode: 'duration', val: 24, unit: 'weeks', end: '' }
       ]
@@ -1323,7 +1322,7 @@
      ========================================================================== */
   let state = {
     cadrePeriod: 'argor_24',
-    startDate: '2024-10-01',
+    startDate: '2024-09-30',
     leaves: [],
     activePreset: 'vaka2'
   };
@@ -1462,7 +1461,7 @@
 
   function calculateScenario() {
     const cp = CADRE_PERIODS[state.cadrePeriod] || CADRE_PERIODS['argor_24'];
-    const tStart = parseISODate(state.startDate) ?? parseISODate('2024-10-01');
+    const tStart = parseISODate(state.startDate) ?? parseISODate('2024-09-30');
     const tEnd = addDays(addMonths(tStart, cp.months), -1);
     const requiredActualDays = diffDaysInclusive(tStart, tEnd);
 
@@ -1609,8 +1608,8 @@
      ========================================================================== */
   function renderTimelineSVG(res) {
     const svg = document.getElementById('timelineSvg');
-    const W = 1000, H = 330, padL = 28, padR = 28, trackW = W - padL - padR;
-    const barY = 132, barH = 46;
+    const W = 1000, padL = 28, padR = 28, trackW = W - padL - padR;
+    const barH = 46;
 
     const segs = res.segments;
     const totalDays = Math.max(1, res.totalWindowDays);
@@ -1647,6 +1646,110 @@
 
     const tEndX = dayToX(res.tEnd + 1);
     const finalEndX = padL + trackW;
+
+    // Üst işlem pinlerini önce hesapla ve çakışmasız çok katmanlı satırlara dağıt
+    const pins = [];
+    const circled = ['①', '②', '③', '④'];
+    let idx = 0;
+
+    if (res.idariRequired) {
+      pins.push({
+        num: circled[idx++], title: 'İdari Uzatma', sub: `${formatTR(res.idariStart)} – ${formatTR(res.idariEnd)}`,
+        x: tEndX, color: '#C8102E', bg: '#FFF1F2',
+        ttDesc: `Sözleşme izinde/görevlendirmede dolduğu için ${formatTR(res.idariActionDay)} tarihine kadar performans değerlendirmesi yapılmadan ${formatYMD(res.idariStart, res.idariEnd)} İdari Uzatma yapılır.`
+      });
+    }
+    if (res.telafiRequired) {
+      pins.push({
+        num: circled[idx++], title: 'Telafi Uzatımı', sub: `${formatYMD(res.telafiStart, res.telafiEnd)} (${formatTR(res.telafiStart)})`,
+        x: res.idariRequired ? dayToX(res.telafiStart) : tEndX, color: '#059669', bg: '#ECFDF5',
+        ttDesc: `${formatTR(res.telafiStart)} – ${formatTR(res.telafiEnd)} arası eksik kalan fiili çalışma süresi kadar performans değerlendirmesi yapılmadan Telafi Uzatımı yapılır.`
+      });
+    }
+    pins.push({
+      num: circled[idx++], title: 'Dosya Teslimi', sub: `${formatTR(res.dosyaTeslimDay)} (-45 g)`,
+      x: dayToX(res.dosyaTeslimDay), color: '#1D4ED8', bg: '#EFF6FF',
+      ttDesc: `Görev süresi bitiminden 45 gün önce (${formatTR(res.dosyaTeslimDay)}) faaliyet dosyası teslim edilir.`
+    });
+    pins.push({
+      num: circled[idx++], title: 'Performans Değ.', sub: formatTR(res.finalEnd),
+      x: finalEndX, color: '#0B2545', bg: '#EEF2F6',
+      ttDesc: `${formatTR(res.tStart)} – ${formatTR(res.finalEnd)} dönemindeki tüm faaliyetler üzerinden Performans Değerlendirmesi yapılır.`
+    });
+
+    const pinW = 156, pinH = 38, rowGap = 10, pinMarginX = 10;
+    const rows = [];
+    const placedPins = pins.map(pin => {
+      const boxX = Math.max(8, Math.min(W - pinW - 8, pin.x - pinW / 2));
+      let assignedRow = -1;
+      for (let r = 0; r < rows.length; r++) {
+        const collides = rows[r].some(([a, b]) => (boxX - pinMarginX) < b && (boxX + pinW + pinMarginX) > a);
+        if (!collides) {
+          assignedRow = r;
+          break;
+        }
+      }
+      if (assignedRow === -1) {
+        assignedRow = rows.length;
+        rows.push([]);
+      }
+      rows[assignedRow].push([boxX, boxX + pinW]);
+      return { ...pin, boxX, rowIdx: assignedRow };
+    });
+
+    const numPinRows = Math.max(2, rows.length);
+    const topPad = 14;
+    const rowStep = pinH + rowGap;
+    const barY = topPad + numPinRows * rowStep + 18;
+
+    // Alt tarih kırılım noktalarını hesapla (çakışma olursa farklı satırlara dağıt)
+    const tickMap = new Map();
+    const addTick = (day, x, flags) => {
+      const key = Math.round(x);
+      const existing = tickMap.get(key);
+      if (!existing) {
+        tickMap.set(key, { day, x, isStart: !!flags.isStart, isEnd: !!flags.isEnd, isFinal: !!flags.isFinal });
+      } else {
+        if (flags.isEnd) { existing.day = day; existing.isEnd = true; }
+        if (flags.isFinal) { existing.day = day; existing.isFinal = true; }
+        if (flags.isStart) { existing.isStart = true; }
+      }
+    };
+
+    addTick(res.tStart, padL, { isStart: true });
+    segCoords.forEach(sc => { addTick(sc.start, sc.x, {}); });
+    addTick(res.tEnd, tEndX, { isEnd: true });
+    addTick(res.finalEnd, finalEndX, { isFinal: true });
+
+    const ticks = Array.from(tickMap.values()).sort((a, b) => a.x - b.x);
+    const lastTickXByRow = [-999, -999, -999];
+    const placedTicks = [];
+    let maxTickRow = 0;
+
+    ticks.forEach(tk => {
+      let tRow = -1;
+      for (let r = 0; r < 3; r++) {
+        if (tk.x - lastTickXByRow[r] >= 78) {
+          tRow = r;
+          break;
+        }
+      }
+      if (tRow === -1) {
+        if (tk.isStart || tk.isEnd || tk.isFinal) {
+          tRow = lastTickXByRow.indexOf(Math.min(...lastTickXByRow));
+        } else {
+          return;
+        }
+      }
+      lastTickXByRow[tRow] = tk.x;
+      if (tRow > maxTickRow) maxTickRow = tRow;
+      placedTicks.push({ ...tk, tRow });
+    });
+
+    const brY = barY + barH + 54 + maxTickRow * 18;
+    const H = brY + 56;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
     let parts = [];
 
     parts.push(`
@@ -1664,7 +1767,7 @@
       </defs>
       <rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF"/>
       <!-- Tüm zaman çizelgesini kapsayan Performans Değerlendirme Penceresi arka plan vurgusu -->
-      <rect x="${padL - 8}" y="${barY - 18}" width="${trackW + 16}" height="${barH + 148}" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="${padL - 8}" y="${barY - 14}" width="${trackW + 16}" height="${(brY + 46) - (barY - 14)}" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"/>
     `);
 
     // Segmentler
@@ -1697,60 +1800,13 @@
     // Mevcut Sözleşme Bitiş Çizgisi
     parts.push(`<line x1="${tEndX.toFixed(1)}" y1="${barY - 14}" x2="${tEndX.toFixed(1)}" y2="${barY + barH + 14}" stroke="#C8102E" stroke-width="2.5" stroke-dasharray="5,3"/>`);
 
-    // Üst İşlem Pinleri
-    const pins = [];
-    const circled = ['①', '②', '③', '④'];
-    let idx = 0;
-
-    if (res.idariRequired) {
-      pins.push({
-        num: circled[idx++], title: 'İdari Uzatma', sub: `${formatTR(res.idariStart)} – ${formatTR(res.idariEnd)}`,
-        x: tEndX, color: '#C8102E', bg: '#FFF1F2',
-        ttDesc: `Sözleşme izinde/görevlendirmede dolduğu için ${formatTR(res.idariActionDay)} tarihine kadar performans değerlendirmesi yapılmadan ${formatYMD(res.idariStart, res.idariEnd)} İdari Uzatma yapılır.`
-      });
-    }
-    if (res.telafiRequired) {
-      pins.push({
-        num: circled[idx++], title: 'Telafi Uzatımı', sub: `${formatYMD(res.telafiStart, res.telafiEnd)} (${formatTR(res.telafiStart)})`,
-        x: res.idariRequired ? dayToX(res.telafiStart) : tEndX, color: '#059669', bg: '#ECFDF5',
-        ttDesc: `${formatTR(res.telafiStart)} – ${formatTR(res.telafiEnd)} arası eksik kalan fiili çalışma süresi kadar performans değerlendirmesi yapılmadan Telafi Uzatımı yapılır.`
-      });
-    }
-    pins.push({
-      num: circled[idx++], title: 'Dosya Teslimi', sub: `${formatTR(res.dosyaTeslimDay)} (-45 g)`,
-      x: dayToX(res.dosyaTeslimDay), color: '#1D4ED8', bg: '#EFF6FF',
-      ttDesc: `Görev süresi bitiminden 45 gün önce (${formatTR(res.dosyaTeslimDay)}) faaliyet dosyası teslim edilir.`
-    });
-    pins.push({
-      num: circled[idx++], title: 'Performans Değ.', sub: formatTR(res.finalEnd),
-      x: finalEndX, color: '#0B2545', bg: '#EEF2F6',
-      ttDesc: `${formatTR(res.tStart)} – ${formatTR(res.finalEnd)} dönemindeki tüm faaliyetler üzerinden Performans Değerlendirmesi yapılır.`
-    });
-
-    const pinW = 152, pinH = 38, rowY = [14, 64];
-    const placed = [[], []];
+    // Üst İşlem Pinleri (Çizgiler arkada, kutular önde)
     const pinStems = [];
     const pinBoxes = [];
 
-    pins.forEach(pin => {
-      let boxX = Math.max(8, Math.min(W - pinW - 8, pin.x - pinW / 2));
-      const overlaps = (row, x) => placed[row].some(([a, b]) => x < b + 6 && (x + pinW) > a - 6);
-
-      let rowIdx = 1;
-      if (!overlaps(1, boxX)) {
-        rowIdx = 1;
-      } else if (!overlaps(0, boxX)) {
-        rowIdx = 0;
-      } else {
-        rowIdx = placed[0].length <= placed[1].length ? 0 : 1;
-        for (let shift = 16; shift <= 140; shift += 16) {
-          if (boxX - shift >= 8 && !overlaps(rowIdx, boxX - shift)) { boxX -= shift; break; }
-          if (boxX + shift <= W - pinW - 8 && !overlaps(rowIdx, boxX + shift)) { boxX += shift; break; }
-        }
-      }
-      placed[rowIdx].push([boxX, boxX + pinW]);
-      const boxY = rowY[rowIdx];
-      const stemTopX = Math.max(boxX + 10, Math.min(boxX + pinW - 10, pin.x));
+    placedPins.forEach(pin => {
+      const boxY = topPad + (numPinRows - 1 - pin.rowIdx) * rowStep;
+      const stemTopX = Math.max(pin.boxX + 10, Math.min(pin.boxX + pinW - 10, pin.x));
 
       pinStems.push(`
         <line x1="${stemTopX.toFixed(1)}" y1="${boxY + pinH}" x2="${pin.x.toFixed(1)}" y2="${barY}" stroke="${pin.color}" stroke-width="1.5" stroke-dasharray="3,2"/>
@@ -1759,9 +1815,9 @@
 
       pinBoxes.push(`
         <g class="svg-interactive" data-tt-title="${escapeAttr(pin.num + ' ' + pin.title)}" data-tt-date="${escapeAttr(pin.sub)}" data-tt-desc="${escapeAttr(pin.ttDesc)}">
-          <rect x="${boxX.toFixed(1)}" y="${boxY}" width="${pinW}" height="${pinH}" rx="6" fill="${pin.bg}" stroke="${pin.color}" stroke-width="1.5"/>
-          <text x="${(boxX + pinW / 2).toFixed(1)}" y="${boxY + 15}" font-size="11" font-weight="700" fill="${pin.color}" text-anchor="middle">${escapeHtml(pin.num + ' ' + pin.title)}</text>
-          <text x="${(boxX + pinW / 2).toFixed(1)}" y="${boxY + 30}" font-size="9.8" font-weight="600" fill="#334155" text-anchor="middle">${escapeHtml(truncate(pin.sub, 24))}</text>
+          <rect x="${pin.boxX.toFixed(1)}" y="${boxY}" width="${pinW}" height="${pinH}" rx="6" fill="${pin.bg}" stroke="${pin.color}" stroke-width="1.5"/>
+          <text x="${(pin.boxX + pinW / 2).toFixed(1)}" y="${boxY + 15}" font-size="11" font-weight="700" fill="${pin.color}" text-anchor="middle">${escapeHtml(pin.num + ' ' + pin.title)}</text>
+          <text x="${(pin.boxX + pinW / 2).toFixed(1)}" y="${boxY + 30}" font-size="9.8" font-weight="600" fill="#334155" text-anchor="middle">${escapeHtml(truncate(pin.sub, 25))}</text>
         </g>
       `);
     });
@@ -1770,43 +1826,9 @@
     parts.push(pinBoxes.join(''));
 
     // Alt Tarih Ekseni (Kırılım Noktaları)
-    const tickMap = new Map();
-    const addTick = (day, x, flags) => {
-      const key = Math.round(x);
-      const existing = tickMap.get(key);
-      if (!existing) {
-        tickMap.set(key, { day, x, isStart: !!flags.isStart, isEnd: !!flags.isEnd, isFinal: !!flags.isFinal });
-      } else {
-        if (flags.isEnd) { existing.day = day; existing.isEnd = true; }
-        if (flags.isFinal) { existing.day = day; existing.isFinal = true; }
-        if (flags.isStart) { existing.isStart = true; }
-      }
-    };
-
-    addTick(res.tStart, padL, { isStart: true });
-    segCoords.forEach(sc => {
-      addTick(sc.start, sc.x, {});
-    });
-    addTick(res.tEnd, tEndX, { isEnd: true });
-    addTick(res.finalEnd, finalEndX, { isFinal: true });
-
-    const ticks = Array.from(tickMap.values()).sort((a, b) => a.x - b.x);
-    const lastTickXByRow = [-999, -999];
-
-    ticks.forEach(tk => {
-      let tRow = 0;
-      if (tk.x - lastTickXByRow[0] >= 72) {
-        tRow = 0;
-      } else if (tk.x - lastTickXByRow[1] >= 72) {
-        tRow = 1;
-      } else if (tk.isStart || tk.isEnd || tk.isFinal) {
-        tRow = lastTickXByRow[0] <= lastTickXByRow[1] ? 0 : 1;
-      } else {
-        return;
-      }
-      lastTickXByRow[tRow] = tk.x;
-      const yPos = tRow === 0 ? (barY + barH + 20) : (barY + barH + 36);
-      const lineEndY = tRow === 0 ? (barY + barH + 7) : (barY + barH + 23);
+    placedTicks.forEach(tk => {
+      const yPos = barY + barH + 20 + tk.tRow * 18;
+      const lineEndY = yPos - 13;
       const anchor = tk.x < 55 ? 'start' : (tk.x > W - 55 ? 'end' : 'middle');
       const col = tk.isEnd ? '#C8102E' : (tk.isFinal ? '#0B2545' : '#475569');
       const weight = (tk.isEnd || tk.isFinal) ? '700' : '600';
@@ -1817,7 +1839,6 @@
     });
 
     // Alt Bant — Tüm Zaman Çizelgesini Kapsayan Performans Değerlendirme Penceresi Braketi
-    const brY = 250;
     const totalYMD = formatYMD(res.tStart, res.finalEnd);
     const actualYMD = formatYMD(res.tStart, res.tEnd);
     const winTxt = `Performans Değerlendirme Penceresi: ${formatTR(res.tStart)} – ${formatTR(res.finalEnd)}  •  Toplam: ${totalYMD}  |  Fiili Çalışma: ${actualYMD}`;
@@ -1932,7 +1953,7 @@
       <div class="dc-main" style="color: var(--agu-navy);">${formatTR(res.tStart)} – ${formatTR(res.finalEnd)}</div>
       <p class="dc-sub"><strong>Toplam Süre:</strong> ${totalYMD} <span style="color:var(--text-light);">(${res.totalWindowDays} gün)</span></p>
       <p class="dc-sub"><strong>Fiili Çalışma Süresi:</strong> ${actualYMD} <span style="color:var(--text-light);">(${res.requiredActualDays} gün)</span></p>
-      <div class="dc-highlight">Normal koşullarda son 1 veya 2 yıllık faaliyetler değerlendirilir; ancak bu süreçte araya izin/görevlendirme süreleri girdiği için yeni bir değerlendirme dönemi başlamaz. Bir önceki performans değerlendirmesinden sonraki tüm faaliyetler (izne çıkmadan önce yapılan eğitim, komisyon/yönetim, proje ve yayın faaliyetleri, izin/görevlendirme sürecinde AGÜ adresli yayımlanan yayınlar ile telafi dönemindeki tüm çalışmalar) bu değerlendirmede esas alınır.</div>
+      <div class="dc-highlight">Bir önceki performans değerlendirmesinden sonraki tüm faaliyetler bu değerlendirmede puanlanır.</div>
     `;
 
     // Timeline altındaki özet bandı
@@ -2324,17 +2345,8 @@
     renderOutputsOnly();
   });
 
-  document.getElementById('btnAlignOct1').addEventListener('click', () => {
-    const d = parseISODate(state.startDate);
-    const y = d !== null ? dayToYMD(d).y : 2024;
-    state.startDate = `${y}-10-01`;
-    clearActivePreset();
-    syncHeaderControls();
-    renderOutputsOnly();
-  });
-
   document.getElementById('btnAddLeave').addEventListener('click', () => {
-    const baseStart = parseISODate(state.startDate) ?? parseISODate('2024-10-01');
+    const baseStart = parseISODate(state.startDate) ?? parseISODate('2024-09-30');
     let nextStart = addMonths(baseStart, 4);
     if (state.leaves.length > 0) {
       const last = resolveLeave(state.leaves[state.leaves.length - 1]);
@@ -2360,7 +2372,7 @@
 
   document.getElementById('btnReset').addEventListener('click', () => {
     state.cadrePeriod = 'argor_24';
-    state.startDate = '2024-10-01';
+    state.startDate = '2024-09-30';
     state.leaves = [];
     state.activePreset = null;
     syncHeaderControls();
